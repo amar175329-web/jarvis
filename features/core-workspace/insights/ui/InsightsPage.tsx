@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { insightsApi, type InsightsOverview } from '../src/api-client';
-import './insights.css';
 
 function readErrorCode(error: unknown) {
   return typeof error === 'object' && error !== null && 'code' in error ? String((error as { code?: unknown }).code ?? '') : '';

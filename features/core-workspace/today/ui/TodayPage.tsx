@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { taskApi, type TodayProjection } from '../../task-manager/src/api-client';
-import './today.css';
 
 function timeLabel(value: string) {
   return new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }).format(new Date(value));

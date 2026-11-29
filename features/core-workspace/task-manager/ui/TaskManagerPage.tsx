@@ -7,7 +7,6 @@ import {
   countOpenTasks, splitByState, replaceById, removeById, runOptimisticMutation,
   createDeferredActionQueue, createAutoDismissTimer, friendlyActionError,
 } from '../src/optimistic-actions.mjs';
-import './task-manager.css';
 
 type Tab = 'tasks' | 'reminders';
 type TaskFields = { title: string; due_at: string | null; ends_at: string | null; priority: number; repeat_rule: string | null; time_zone: string };
