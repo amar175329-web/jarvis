@@ -6,10 +6,10 @@
     "group": "command-center",
     "owner_squad": "S22",
     "phase": 2,
-    "status": "planned",
-    "does": "S22: approval requests (confirm before risky powers)",
+    "status": "built",
+    "does": "One-time automation approvals bound to exact definition hashes with owner revoke",
     "autonomy_default": "L0",
-    "version": "0.0.1",
+    "version": "0.1.0",
     "path": "command-center/approvals"
   },
   {
@@ -228,9 +228,9 @@
     "owner_squad": "S09",
     "phase": 1,
     "status": "broken",
-    "does": "Owner-only Memory workspace: normal and private memory are separate; private rows are metadata-only in UI.",
+    "does": "Canvas-based pastel brain graph and list-first owner-only Memory workspace; private entries remain count-only.",
     "autonomy_default": "L0",
-    "version": "0.2.1",
+    "version": "0.3.0",
     "path": "features/core-workspace/memory"
   },
   {
@@ -825,10 +825,10 @@
     "group": "system",
     "owner_squad": "S22",
     "phase": 2,
-    "status": "planned",
-    "does": "S22: safety center (kill switch, audit view)",
+    "status": "built",
+    "does": "Owner-scoped kill status, capped power-level controls and metadata-only safety audit",
     "autonomy_default": "L0",
-    "version": "0.0.1",
+    "version": "0.1.0",
     "path": "features/system/safety-center"
   },
   {

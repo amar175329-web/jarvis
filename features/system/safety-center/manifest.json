@@ -4,11 +4,17 @@
   "kind": "feature",
   "owner_squad": "S22",
   "phase": 2,
-  "status": "planned",
+  "status": "built",
   "autonomy_default": "L0",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "group": "system",
-  "does": "S22: safety center (kill switch, audit view)",
-  "uses": [],
+  "does": "Owner-scoped kill status, capped power-level controls and metadata-only safety audit",
+  "uses": [
+    "api.auth",
+    "packages.brain",
+    "packages.harness",
+    "packages.safety",
+    "features.core-workspace.activity-logs"
+  ],
   "knows": []
 }

@@ -156,5 +156,19 @@ test('S10 insights and boards contracts cover all 10 actions strictly', () => {
   assert.ok(ROUTES['tasks.boards.task.unlink'].input.safeParse({ link_id: lid, confirmed: true }).success);
   assert.ok(ROUTES['tasks.boards.delete'].input.safeParse({ board_id: bid, confirmed: true }).success);
 });
+test('D4 safety-center and approvals contracts cover all 6 actions strictly', () => {
+  const d4Keys = Object.keys(ROUTES).filter((k) => k.startsWith('tasks.safety-center.') || k.startsWith('tasks.approvals.'));
+  assert.equal(d4Keys.length, 6);
+  const hash = 'a'.repeat(64);
+  assert.ok(ROUTES['tasks.safety-center.status'].input.safeParse({}).success);
+  assert.ok(ROUTES['tasks.safety-center.powers.list'].input.safeParse({ limit: 40, after: 'tasks.create' }).success);
+  assert.ok(ROUTES['tasks.safety-center.power-level.set'].input.safeParse({ power_id: 'tasks.create', level: 2, confirmed: true }).success);
+  assert.ok(!ROUTES['tasks.safety-center.power-level.set'].input.safeParse({ power_id: 'tasks.create', level: 5, confirmed: true }).success);
+  assert.ok(ROUTES['tasks.safety-center.audit.list'].input.safeParse({ limit: 30, before: { ts: now, id: '123' } }).success);
+  assert.ok(ROUTES['tasks.approvals.list'].input.safeParse({ limit: 30, state: 'approved' }).success);
+  assert.ok(ROUTES['tasks.approvals.revoke'].input.safeParse({ id: id(), definition_hash: hash, confirmed: true }).success);
+  assert.ok(!ROUTES['tasks.approvals.revoke'].input.safeParse({ id: id(), definition_hash: 'short', confirmed: true }).success);
+});
+
 
 

@@ -3,7 +3,7 @@ import './kill-switch.css';
 import { canToggleKill, killButtonLabel, parseKillRead, parseKillWrite, type KillView } from './kill-switch-policy';
 
 /** Appears only when an owner session exists or the API explicitly reports a safety outage. */
-export function KillSwitch() {
+export function KillSwitch({ readOnly = false }: { readOnly?: boolean }) {
   const [view, setView] = useState<KillView>({ visible: false, kill: true, unavailable: false, saving: false, epoch: -1 });
 
   useEffect(() => {
@@ -56,8 +56,8 @@ export function KillSwitch() {
       aria-label={label}
       aria-pressed={view.kill || view.unavailable}
       title={view.unavailable ? 'Kill switch could not be verified. All actions remain blocked.' : `Safety switch · epoch ${view.epoch}`}
-      disabled={view.unavailable || view.saving}
-      onClick={toggle}
+      disabled={readOnly || view.unavailable || view.saving}
+      onClick={readOnly ? undefined : toggle}
     >
       <span className="jarvis-kill__dot" aria-hidden="true" />
       <span>{view.unavailable ? 'Safety blocked' : view.kill ? 'Safety ON' : 'Safety OFF'}</span>

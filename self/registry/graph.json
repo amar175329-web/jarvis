@@ -6,8 +6,10 @@
       "api.chat",
       "api.system",
       "api.tasks",
+      "command-center.approvals",
       "features.core-workspace.activity-logs",
-      "features.core-workspace.history"
+      "features.core-workspace.history",
+      "features.system.safety-center"
     ]
   },
   "api.chat": {
@@ -125,7 +127,13 @@
     "used_by": []
   },
   "command-center.approvals": {
-    "uses": [],
+    "uses": [
+      "api.auth",
+      "packages.brain",
+      "packages.harness",
+      "packages.safety",
+      "features.system.safety-center"
+    ],
     "knows": [],
     "used_by": []
   },
@@ -230,7 +238,8 @@
     "used_by": [
       "features.core-workspace.boards",
       "features.core-workspace.history",
-      "features.core-workspace.insights"
+      "features.core-workspace.insights",
+      "features.system.safety-center"
     ]
   },
   "features.core-workspace.boards": {
@@ -278,7 +287,9 @@
   "features.core-workspace.memory": {
     "uses": [
       "packages.memory",
-      "features.core-workspace.task-manager"
+      "features.core-workspace.task-manager",
+      "features.core-workspace.notes-files",
+      "features.core-workspace.projects"
     ],
     "knows": [
       "memory.rules",
@@ -297,7 +308,9 @@
     "knows": [
       "memory.graph"
     ],
-    "used_by": []
+    "used_by": [
+      "features.core-workspace.memory"
+    ]
   },
   "features.core-workspace.projects": {
     "uses": [
@@ -307,7 +320,9 @@
     "knows": [
       "memory.graph"
     ],
-    "used_by": []
+    "used_by": [
+      "features.core-workspace.memory"
+    ]
   },
   "features.core-workspace.reminders": {
     "uses": [
@@ -578,9 +593,17 @@
     "used_by": []
   },
   "features.system.safety-center": {
-    "uses": [],
+    "uses": [
+      "api.auth",
+      "packages.brain",
+      "packages.harness",
+      "packages.safety",
+      "features.core-workspace.activity-logs"
+    ],
     "knows": [],
-    "used_by": []
+    "used_by": [
+      "command-center.approvals"
+    ]
   },
   "features.system.security-privacy": {
     "uses": [],
@@ -931,10 +954,12 @@
     ],
     "used_by": [
       "api.tasks",
+      "command-center.approvals",
       "features.core-workspace.activity-logs",
       "features.core-workspace.boards",
       "features.core-workspace.history",
       "features.core-workspace.insights",
+      "features.system.safety-center",
       "memory.engine",
       "memory.rules",
       "packages.chat",
@@ -1014,8 +1039,10 @@
     "knows": [],
     "used_by": [
       "api.tasks",
+      "command-center.approvals",
       "features.core-workspace.boards",
       "features.core-workspace.reminders",
+      "features.system.safety-center",
       "packages.chat"
     ]
   },
@@ -1127,8 +1154,10 @@
       "api.chat",
       "api.system",
       "api.tasks",
+      "command-center.approvals",
       "features.core-workspace.boards",
       "features.core-workspace.reminders",
+      "features.system.safety-center",
       "memory.engine",
       "packages.brain",
       "packages.harness",

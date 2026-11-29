@@ -235,6 +235,40 @@ const Board = z.object({
   columns: z.array(BoardColumn),
 }).strict();
 
+// D4 Safety Center + Approvals schemas (CR-D4-B1-API).
+const SafetyKillView = z.object({
+  state: z.enum(['off', 'on', 'unreadable']),
+  epoch: z.number().int().nullable(),
+  changed_at: UtcTime.nullable(),
+}).strict();
+const SafetyPowerItem = z.object({
+  id: z.string().min(1).max(160),
+  name: z.string().min(1).max(200),
+  owner_squad: z.string().max(40).nullable(),
+  power_class: z.enum(['A', 'B', 'C']),
+  autonomy_current: z.number().int().min(0).max(4),
+  max_level: z.number().int().min(0).max(4),
+  registry_max_level: z.number().int().min(0).max(4),
+  reversible: z.boolean(),
+  personal_or_irreversible: z.boolean(),
+  needs_confirm: z.boolean(),
+}).strict();
+const SafetyAuditCursor = z.object({ ts: UtcTime, id: z.string().regex(/^\d{1,20}$/) }).strict();
+const ApprovalCursor = z.object({ created_at: UtcTime, id: Uuid }).strict();
+const Sha256Hex = z.string().regex(/^[0-9a-f]{64}$/);
+const ApprovalItem = z.object({
+  id: Uuid,
+  automation_id: Uuid,
+  definition_hash: Sha256Hex,
+  state: z.enum(['approved', 'revoked', 'consumed', 'expired', 'unknown']),
+  one_time: z.boolean(),
+  approved_at: UtcTime,
+  expires_at: UtcTime.nullable(),
+  consumed_at: UtcTime.nullable(),
+  revoked_at: UtcTime.nullable(),
+  created_at: UtcTime,
+}).strict();
+
 export const ROUTES = {
   'auth.session.create': route({
     path: '/api/auth/session.create', method: 'POST', auth: 'none', killSensitive: false, errors: ['bad_request', 'unauthorized', 'forbidden', 'unavailable'],
@@ -856,6 +890,90 @@ export const ROUTES = {
     summary: 'Hard-delete an owner board and its columns/links after confirmation.',
     input: z.object({ board_id: Uuid, confirmed: z.boolean().optional() }).strict(),
     output: z.object({ deleted: z.literal(true) }).strict(),
+  }),
+  // D4 Safety Center + Approvals (CR-D4-B1-API).
+  'tasks.safety-center.status': route({
+    path: '/api/tasks/safety-center.status', method: 'POST', auth: 'owner', killSensitive: false,
+    errors: ['bad_request', 'forbidden', 'unavailable'],
+    summary: 'Read owner kill-switch status and whether Safety Center controls are enabled.',
+    input: Empty,
+    output: z.object({ kill: SafetyKillView, controls_enabled: z.boolean() }).strict(),
+  }),
+  'tasks.safety-center.powers.list': route({
+    path: '/api/tasks/safety-center.powers.list', method: 'POST', auth: 'owner', killSensitive: false,
+    errors: ['bad_request', 'forbidden', 'unavailable'],
+    summary: 'List owner-visible powers with class A/B/C and effective level caps using keyset pagination.',
+    input: z.object({
+      limit: z.number().int().min(1).max(80).optional(),
+      after: z.string().regex(/^[a-z0-9.-]{1,160}$/i).optional(),
+    }).strict(),
+    output: z.object({
+      items: z.array(SafetyPowerItem),
+      next_cursor: z.string().nullable(),
+      kill: SafetyKillView,
+      controls_enabled: z.boolean(),
+    }).strict(),
+  }),
+  'tasks.safety-center.power-level.set': route({
+    path: '/api/tasks/safety-center.power-level.set', method: 'POST', auth: 'owner', killSensitive: true,
+    errors: ['bad_request', 'forbidden', 'not_found', 'conflict', 'kill_switch_on', 'unavailable'],
+    summary: 'Update autonomy_current of an owner power within class A/B/C and DB caps after explicit confirmation.',
+    input: z.object({
+      power_id: z.string().regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/),
+      level: z.number().int().min(0).max(4),
+      confirmed: z.boolean(),
+    }).strict(),
+    output: z.object({
+      power: SafetyPowerItem,
+      kill: SafetyKillView,
+      controls_enabled: z.literal(true),
+    }).strict(),
+  }),
+  'tasks.safety-center.audit.list': route({
+    path: '/api/tasks/safety-center.audit.list', method: 'POST', auth: 'owner', killSensitive: false,
+    errors: ['bad_request', 'forbidden', 'unavailable'],
+    summary: 'List sanitized owner safety audit metadata using (ts, id) keyset pagination.',
+    input: z.object({
+      limit: z.number().int().min(1).max(80).optional(),
+      before: SafetyAuditCursor.optional(),
+    }).strict(),
+    output: z.object({
+      items: z.array(ActivityItem),
+      next_cursor: SafetyAuditCursor.nullable(),
+      kill: SafetyKillView,
+      controls_enabled: z.boolean(),
+    }).strict(),
+  }),
+  'tasks.approvals.list': route({
+    path: '/api/tasks/approvals.list', method: 'POST', auth: 'owner', killSensitive: false,
+    errors: ['bad_request', 'forbidden', 'unavailable'],
+    summary: 'List owner one-time automation approvals with exact SHA-256 definition hashes.',
+    input: z.object({
+      limit: z.number().int().min(1).max(80).optional(),
+      before: ApprovalCursor.optional(),
+      state: z.enum(['approved', 'revoked', 'consumed', 'expired']).optional(),
+    }).strict(),
+    output: z.object({
+      items: z.array(ApprovalItem),
+      next_cursor: ApprovalCursor.nullable(),
+      kill: SafetyKillView,
+      controls_enabled: z.boolean(),
+    }).strict(),
+  }),
+  'tasks.approvals.revoke': route({
+    path: '/api/tasks/approvals.revoke', method: 'POST', auth: 'owner', killSensitive: true,
+    errors: ['bad_request', 'forbidden', 'not_found', 'conflict', 'kill_switch_on', 'unavailable'],
+    summary: 'Revoke an active one-time automation approval matching exact UUID and SHA-256 definition hash after confirmation.',
+    input: z.object({
+      id: Uuid,
+      definition_hash: Sha256Hex,
+      confirmed: z.boolean(),
+    }).strict(),
+    output: z.object({
+      approval: ApprovalItem,
+      kill: SafetyKillView,
+      controls_enabled: z.literal(true),
+    }).strict(),
   }),
 } as const satisfies Record<string, Route>;
 

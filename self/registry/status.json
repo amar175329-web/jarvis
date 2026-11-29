@@ -56,7 +56,7 @@
     "evidence": null
   },
   "command-center.approvals": {
-    "status": "planned",
+    "status": "built",
     "evidence": null
   },
   "command-center.policies": {
@@ -336,7 +336,7 @@
     "evidence": null
   },
   "features.system.safety-center": {
-    "status": "planned",
+    "status": "built",
     "evidence": null
   },
   "features.system.security-privacy": {

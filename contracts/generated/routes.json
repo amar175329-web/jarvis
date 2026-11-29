@@ -1262,6 +1262,102 @@
       ],
       "request": "TasksBoardsDeleteRequest",
       "response": "TasksBoardsDeleteResponse"
+    },
+    {
+      "name": "tasks.safety-center.status",
+      "path": "/api/tasks/safety-center.status",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "Read owner kill-switch status and whether Safety Center controls are enabled.",
+      "killSensitive": false,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "unavailable"
+      ],
+      "request": "TasksSafetyCenterStatusRequest",
+      "response": "TasksSafetyCenterStatusResponse"
+    },
+    {
+      "name": "tasks.safety-center.powers.list",
+      "path": "/api/tasks/safety-center.powers.list",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "List owner-visible powers with class A/B/C and effective level caps using keyset pagination.",
+      "killSensitive": false,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "unavailable"
+      ],
+      "request": "TasksSafetyCenterPowersListRequest",
+      "response": "TasksSafetyCenterPowersListResponse"
+    },
+    {
+      "name": "tasks.safety-center.power-level.set",
+      "path": "/api/tasks/safety-center.power-level.set",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "Update autonomy_current of an owner power within class A/B/C and DB caps after explicit confirmation.",
+      "killSensitive": true,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "not_found",
+        "conflict",
+        "kill_switch_on",
+        "unavailable"
+      ],
+      "request": "TasksSafetyCenterPowerLevelSetRequest",
+      "response": "TasksSafetyCenterPowerLevelSetResponse"
+    },
+    {
+      "name": "tasks.safety-center.audit.list",
+      "path": "/api/tasks/safety-center.audit.list",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "List sanitized owner safety audit metadata using (ts, id) keyset pagination.",
+      "killSensitive": false,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "unavailable"
+      ],
+      "request": "TasksSafetyCenterAuditListRequest",
+      "response": "TasksSafetyCenterAuditListResponse"
+    },
+    {
+      "name": "tasks.approvals.list",
+      "path": "/api/tasks/approvals.list",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "List owner one-time automation approvals with exact SHA-256 definition hashes.",
+      "killSensitive": false,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "unavailable"
+      ],
+      "request": "TasksApprovalsListRequest",
+      "response": "TasksApprovalsListResponse"
+    },
+    {
+      "name": "tasks.approvals.revoke",
+      "path": "/api/tasks/approvals.revoke",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "Revoke an active one-time automation approval matching exact UUID and SHA-256 definition hash after confirmation.",
+      "killSensitive": true,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "not_found",
+        "conflict",
+        "kill_switch_on",
+        "unavailable"
+      ],
+      "request": "TasksApprovalsRevokeRequest",
+      "response": "TasksApprovalsRevokeResponse"
     }
   ],
   "definitions": {
@@ -5471,6 +5567,351 @@
       ],
       "additionalProperties": false
     },
+    "TasksApprovalsListRequest": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 80
+        },
+        "before": {
+          "type": "object",
+          "properties": {
+            "created_at": {
+              "$ref": "#/definitions/Device/properties/paired_at"
+            },
+            "id": {
+              "$ref": "#/definitions/Device/properties/id"
+            }
+          },
+          "required": [
+            "created_at",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "revoked",
+            "consumed",
+            "expired"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TasksApprovalsListResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/Device/properties/id"
+              },
+              "automation_id": {
+                "$ref": "#/definitions/Device/properties/id"
+              },
+              "definition_hash": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "approved",
+                  "revoked",
+                  "consumed",
+                  "expired",
+                  "unknown"
+                ]
+              },
+              "one_time": {
+                "type": "boolean"
+              },
+              "approved_at": {
+                "$ref": "#/definitions/Device/properties/paired_at"
+              },
+              "expires_at": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/Device/properties/paired_at"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "consumed_at": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/Device/properties/paired_at"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "revoked_at": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/Device/properties/paired_at"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "created_at": {
+                "$ref": "#/definitions/Device/properties/paired_at"
+              }
+            },
+            "required": [
+              "id",
+              "automation_id",
+              "definition_hash",
+              "state",
+              "one_time",
+              "approved_at",
+              "expires_at",
+              "consumed_at",
+              "revoked_at",
+              "created_at"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "created_at": {
+                  "$ref": "#/definitions/Device/properties/paired_at"
+                },
+                "id": {
+                  "$ref": "#/definitions/Device/properties/id"
+                }
+              },
+              "required": [
+                "created_at",
+                "id"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kill": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "off",
+                "on",
+                "unreadable"
+              ]
+            },
+            "epoch": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "changed_at": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Device/properties/paired_at"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "epoch",
+            "changed_at"
+          ],
+          "additionalProperties": false
+        },
+        "controls_enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor",
+        "kill",
+        "controls_enabled"
+      ],
+      "additionalProperties": false
+    },
+    "TasksApprovalsRevokeRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "definition_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "definition_hash",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "TasksApprovalsRevokeResponse": {
+      "type": "object",
+      "properties": {
+        "approval": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/definitions/Device/properties/id"
+            },
+            "automation_id": {
+              "$ref": "#/definitions/Device/properties/id"
+            },
+            "definition_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "approved",
+                "revoked",
+                "consumed",
+                "expired",
+                "unknown"
+              ]
+            },
+            "one_time": {
+              "type": "boolean"
+            },
+            "approved_at": {
+              "$ref": "#/definitions/Device/properties/paired_at"
+            },
+            "expires_at": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Device/properties/paired_at"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "consumed_at": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Device/properties/paired_at"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "revoked_at": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Device/properties/paired_at"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "created_at": {
+              "$ref": "#/definitions/Device/properties/paired_at"
+            }
+          },
+          "required": [
+            "id",
+            "automation_id",
+            "definition_hash",
+            "state",
+            "one_time",
+            "approved_at",
+            "expires_at",
+            "consumed_at",
+            "revoked_at",
+            "created_at"
+          ],
+          "additionalProperties": false
+        },
+        "kill": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "off",
+                "on",
+                "unreadable"
+              ]
+            },
+            "epoch": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "changed_at": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Device/properties/paired_at"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "epoch",
+            "changed_at"
+          ],
+          "additionalProperties": false
+        },
+        "controls_enabled": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "approval",
+        "kill",
+        "controls_enabled"
+      ],
+      "additionalProperties": false
+    },
     "TasksBoardsColumnCreateRequest": {
       "type": "object",
       "properties": {
@@ -6204,6 +6645,544 @@
         "activity",
         "truncated",
         "generated_at"
+      ],
+      "additionalProperties": false
+    },
+    "TasksSafetyCenterAuditListRequest": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 80
+        },
+        "before": {
+          "type": "object",
+          "properties": {
+            "ts": {
+              "$ref": "#/definitions/Device/properties/paired_at"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^\\d{1,20}$"
+            }
+          },
+          "required": [
+            "ts",
+            "id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "TasksSafetyCenterAuditListResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "ts": {
+                "$ref": "#/definitions/Device/properties/paired_at"
+              },
+              "actor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "detail": {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 240
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                }
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "decision_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/Device/properties/id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "ts",
+              "actor",
+              "action",
+              "target",
+              "detail",
+              "ok",
+              "decision_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ts": {
+                  "$ref": "#/definitions/Device/properties/paired_at"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^\\d{1,20}$"
+                }
+              },
+              "required": [
+                "ts",
+                "id"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kill": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "off",
+                "on",
+                "unreadable"
+              ]
+            },
+            "epoch": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "changed_at": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Device/properties/paired_at"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "epoch",
+            "changed_at"
+          ],
+          "additionalProperties": false
+        },
+        "controls_enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor",
+        "kill",
+        "controls_enabled"
+      ],
+      "additionalProperties": false
+    },
+    "TasksSafetyCenterPowerLevelSetRequest": {
+      "type": "object",
+      "properties": {
+        "power_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "power_id",
+        "level",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "TasksSafetyCenterPowerLevelSetResponse": {
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "owner_squad": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "power_class": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "autonomy_current": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "max_level": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "registry_max_level": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "reversible": {
+              "type": "boolean"
+            },
+            "personal_or_irreversible": {
+              "type": "boolean"
+            },
+            "needs_confirm": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "owner_squad",
+            "power_class",
+            "autonomy_current",
+            "max_level",
+            "registry_max_level",
+            "reversible",
+            "personal_or_irreversible",
+            "needs_confirm"
+          ],
+          "additionalProperties": false
+        },
+        "kill": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "off",
+                "on",
+                "unreadable"
+              ]
+            },
+            "epoch": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "changed_at": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Device/properties/paired_at"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "epoch",
+            "changed_at"
+          ],
+          "additionalProperties": false
+        },
+        "controls_enabled": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "power",
+        "kill",
+        "controls_enabled"
+      ],
+      "additionalProperties": false
+    },
+    "TasksSafetyCenterPowersListRequest": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 80
+        },
+        "after": {
+          "type": "string",
+          "pattern": "^[a-z0-9.-]{1,160}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TasksSafetyCenterPowersListResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "owner_squad": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "power_class": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "B",
+                  "C"
+                ]
+              },
+              "autonomy_current": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "max_level": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "registry_max_level": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "reversible": {
+                "type": "boolean"
+              },
+              "personal_or_irreversible": {
+                "type": "boolean"
+              },
+              "needs_confirm": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "owner_squad",
+              "power_class",
+              "autonomy_current",
+              "max_level",
+              "registry_max_level",
+              "reversible",
+              "personal_or_irreversible",
+              "needs_confirm"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kill": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "off",
+                "on",
+                "unreadable"
+              ]
+            },
+            "epoch": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "changed_at": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Device/properties/paired_at"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "epoch",
+            "changed_at"
+          ],
+          "additionalProperties": false
+        },
+        "controls_enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor",
+        "kill",
+        "controls_enabled"
+      ],
+      "additionalProperties": false
+    },
+    "TasksSafetyCenterStatusRequest": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "TasksSafetyCenterStatusResponse": {
+      "type": "object",
+      "properties": {
+        "kill": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "off",
+                "on",
+                "unreadable"
+              ]
+            },
+            "epoch": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "changed_at": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Device/properties/paired_at"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "epoch",
+            "changed_at"
+          ],
+          "additionalProperties": false
+        },
+        "controls_enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kill",
+        "controls_enabled"
       ],
       "additionalProperties": false
     },

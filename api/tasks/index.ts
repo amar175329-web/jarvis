@@ -15,6 +15,8 @@ import { handle as handleS05History } from '../../features/core-workspace/histor
 import { handle as handleS05ActivityLogs } from '../../features/core-workspace/activity-logs/src/handler.ts';
 import { handle as handleS10Insights } from '../../features/core-workspace/insights/src/handler.ts';
 import { handle as handleS10Boards } from '../../features/core-workspace/boards/src/handler.ts';
+import { handle as handleD4SafetyCenter } from '../../features/system/safety-center/src/handler.ts';
+import { handle as handleD4Approvals } from '../../command-center/approvals/src/handler.ts';
 import { handle as handleS09Memory, actions as S09_MEMORY_ACTIONS } from '../../features/core-workspace/memory/src/handler.mjs';
 import { handle as handleS09NotesFiles, actions as S09_NOTES_FILES_ACTIONS } from '../../features/core-workspace/notes-files/src/handler.mjs';
 import { handle as handleS09Projects, actions as S09_PROJECTS_ACTIONS } from '../../features/core-workspace/projects/src/handler.mjs';
@@ -594,6 +596,23 @@ async function dispatch(request: Request, options: Options = {}) {
   const s09Group = isS09Action(action);
   if (s09Group) {
     return dispatchS09(s09Group, action, request, body, c, owner);
+  }
+
+  // D4 mount (CR-D4-B1-API): after owner-session verification and JSON parsing, fresh Request.
+  if (action.startsWith('safety-center.') || action.startsWith('approvals.')) {
+    const featureRequest = new Request(request.url, {
+      method: 'POST',
+      headers: request.headers,
+      body: JSON.stringify(body),
+    });
+    const d4Context = {
+      env: c.env,
+      fetch: c.fetcher,
+      resolveOwner: async () => ({ ok: true as const, user: owner.user, accessToken: owner.accessToken, setCookie: owner.setCookie }),
+    };
+    return action.startsWith('safety-center.')
+      ? handleD4SafetyCenter(action, featureRequest, d4Context)
+      : handleD4Approvals(action, featureRequest, d4Context);
   }
 
   try {

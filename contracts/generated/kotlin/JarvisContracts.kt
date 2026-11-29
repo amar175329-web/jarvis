@@ -85,6 +85,12 @@ object JarvisRoutes {
     const val TASKS_BOARDS_TASK_MOVE = "/api/tasks/boards.task.move"
     const val TASKS_BOARDS_TASK_UNLINK = "/api/tasks/boards.task.unlink"
     const val TASKS_BOARDS_DELETE = "/api/tasks/boards.delete"
+    const val TASKS_SAFETY_CENTER_STATUS = "/api/tasks/safety-center.status"
+    const val TASKS_SAFETY_CENTER_POWERS_LIST = "/api/tasks/safety-center.powers.list"
+    const val TASKS_SAFETY_CENTER_POWER_LEVEL_SET = "/api/tasks/safety-center.power-level.set"
+    const val TASKS_SAFETY_CENTER_AUDIT_LIST = "/api/tasks/safety-center.audit.list"
+    const val TASKS_APPROVALS_LIST = "/api/tasks/approvals.list"
+    const val TASKS_APPROVALS_REVOKE = "/api/tasks/approvals.revoke"
 }
 
 @Serializable
@@ -795,6 +801,35 @@ data class TasksActivityLogsListResponse(
 )
 
 @Serializable
+data class TasksApprovalsListRequest(
+    @SerialName("limit") val limit: Int? = null,
+    @SerialName("before") val before: TasksApprovalsListRequestBefore? = null,
+    @SerialName("state") val state: TasksApprovalsListRequestState? = null
+)
+
+@Serializable
+data class TasksApprovalsListResponse(
+    @SerialName("items") val items: List<TasksApprovalsListResponseItemsItem>,
+    @SerialName("next_cursor") val nextCursor: TasksApprovalsListResponseNextCursor?,
+    @SerialName("kill") val kill: TasksApprovalsListResponseKill,
+    @SerialName("controls_enabled") val controlsEnabled: Boolean
+)
+
+@Serializable
+data class TasksApprovalsRevokeRequest(
+    @SerialName("id") val id: String,
+    @SerialName("definition_hash") val definitionHash: String,
+    @SerialName("confirmed") val confirmed: Boolean
+)
+
+@Serializable
+data class TasksApprovalsRevokeResponse(
+    @SerialName("approval") val approval: TasksApprovalsRevokeResponseApproval,
+    @SerialName("kill") val kill: TasksApprovalsRevokeResponseKill,
+    @SerialName("controls_enabled") val controlsEnabled: Boolean
+)
+
+@Serializable
 data class TasksBoardsColumnCreateRequest(
     @SerialName("board_id") val boardId: String,
     @SerialName("name") val name: String,
@@ -936,6 +971,57 @@ data class TasksInsightsOverviewResponse(
     @SerialName("activity") val activity: TasksInsightsOverviewResponseActivity,
     @SerialName("truncated") val truncated: Boolean,
     @SerialName("generated_at") val generatedAt: String
+)
+
+@Serializable
+data class TasksSafetyCenterAuditListRequest(
+    @SerialName("limit") val limit: Int? = null,
+    @SerialName("before") val before: TasksSafetyCenterAuditListRequestBefore? = null
+)
+
+@Serializable
+data class TasksSafetyCenterAuditListResponse(
+    @SerialName("items") val items: List<TasksSafetyCenterAuditListResponseItemsItem>,
+    @SerialName("next_cursor") val nextCursor: TasksSafetyCenterAuditListResponseNextCursor?,
+    @SerialName("kill") val kill: TasksSafetyCenterAuditListResponseKill,
+    @SerialName("controls_enabled") val controlsEnabled: Boolean
+)
+
+@Serializable
+data class TasksSafetyCenterPowerLevelSetRequest(
+    @SerialName("power_id") val powerId: String,
+    @SerialName("level") val level: Int,
+    @SerialName("confirmed") val confirmed: Boolean
+)
+
+@Serializable
+data class TasksSafetyCenterPowerLevelSetResponse(
+    @SerialName("power") val power: TasksSafetyCenterPowerLevelSetResponsePower,
+    @SerialName("kill") val kill: TasksSafetyCenterPowerLevelSetResponseKill,
+    @SerialName("controls_enabled") val controlsEnabled: Boolean
+)
+
+@Serializable
+data class TasksSafetyCenterPowersListRequest(
+    @SerialName("limit") val limit: Int? = null,
+    @SerialName("after") val after: String? = null
+)
+
+@Serializable
+data class TasksSafetyCenterPowersListResponse(
+    @SerialName("items") val items: List<TasksSafetyCenterPowersListResponseItemsItem>,
+    @SerialName("next_cursor") val nextCursor: JsonElement,
+    @SerialName("kill") val kill: TasksSafetyCenterPowersListResponseKill,
+    @SerialName("controls_enabled") val controlsEnabled: Boolean
+)
+
+@Serializable
+class TasksSafetyCenterStatusRequest
+
+@Serializable
+data class TasksSafetyCenterStatusResponse(
+    @SerialName("kill") val kill: TasksSafetyCenterStatusResponseKill,
+    @SerialName("controls_enabled") val controlsEnabled: Boolean
 )
 
 @Serializable
@@ -1580,6 +1666,100 @@ data class TasksActivityLogsListResponseItemsItem(
 )
 
 @Serializable
+data class TasksApprovalsListRequestBefore(
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("id") val id: String
+)
+
+@Serializable
+enum class TasksApprovalsListRequestState {
+    @SerialName("approved") APPROVED,
+    @SerialName("revoked") REVOKED,
+    @SerialName("consumed") CONSUMED,
+    @SerialName("expired") EXPIRED
+}
+
+@Serializable
+enum class TasksApprovalsListResponseItemsItemState {
+    @SerialName("approved") APPROVED,
+    @SerialName("revoked") REVOKED,
+    @SerialName("consumed") CONSUMED,
+    @SerialName("expired") EXPIRED,
+    @SerialName("unknown") UNKNOWN
+}
+
+@Serializable
+data class TasksApprovalsListResponseItemsItem(
+    @SerialName("id") val id: String,
+    @SerialName("automation_id") val automationId: String,
+    @SerialName("definition_hash") val definitionHash: String,
+    @SerialName("state") val state: TasksApprovalsListResponseItemsItemState,
+    @SerialName("one_time") val oneTime: Boolean,
+    @SerialName("approved_at") val approvedAt: String,
+    @SerialName("expires_at") val expiresAt: String?,
+    @SerialName("consumed_at") val consumedAt: String?,
+    @SerialName("revoked_at") val revokedAt: String?,
+    @SerialName("created_at") val createdAt: String
+)
+
+@Serializable
+data class TasksApprovalsListResponseNextCursor(
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("id") val id: String
+)
+
+@Serializable
+enum class TasksApprovalsListResponseKillState {
+    @SerialName("off") OFF,
+    @SerialName("on") ON,
+    @SerialName("unreadable") UNREADABLE
+}
+
+@Serializable
+data class TasksApprovalsListResponseKill(
+    @SerialName("state") val state: TasksApprovalsListResponseKillState,
+    @SerialName("epoch") val epoch: Int?,
+    @SerialName("changed_at") val changedAt: String?
+)
+
+@Serializable
+enum class TasksApprovalsRevokeResponseApprovalState {
+    @SerialName("approved") APPROVED,
+    @SerialName("revoked") REVOKED,
+    @SerialName("consumed") CONSUMED,
+    @SerialName("expired") EXPIRED,
+    @SerialName("unknown") UNKNOWN
+}
+
+@Serializable
+data class TasksApprovalsRevokeResponseApproval(
+    @SerialName("id") val id: String,
+    @SerialName("automation_id") val automationId: String,
+    @SerialName("definition_hash") val definitionHash: String,
+    @SerialName("state") val state: TasksApprovalsRevokeResponseApprovalState,
+    @SerialName("one_time") val oneTime: Boolean,
+    @SerialName("approved_at") val approvedAt: String,
+    @SerialName("expires_at") val expiresAt: String?,
+    @SerialName("consumed_at") val consumedAt: String?,
+    @SerialName("revoked_at") val revokedAt: String?,
+    @SerialName("created_at") val createdAt: String
+)
+
+@Serializable
+enum class TasksApprovalsRevokeResponseKillState {
+    @SerialName("off") OFF,
+    @SerialName("on") ON,
+    @SerialName("unreadable") UNREADABLE
+}
+
+@Serializable
+data class TasksApprovalsRevokeResponseKill(
+    @SerialName("state") val state: TasksApprovalsRevokeResponseKillState,
+    @SerialName("epoch") val epoch: Int?,
+    @SerialName("changed_at") val changedAt: String?
+)
+
+@Serializable
 data class TasksBoardsColumnCreateResponseColumn(
     @SerialName("id") val id: String,
     @SerialName("name") val name: String,
@@ -1697,6 +1877,128 @@ data class TasksInsightsOverviewResponseActivity(
     @SerialName("total") val total: Int,
     @SerialName("successful") val successful: Int,
     @SerialName("daily") val daily: List<TasksInsightsOverviewResponseActivityDailyItem>
+)
+
+@Serializable
+data class TasksSafetyCenterAuditListRequestBefore(
+    @SerialName("ts") val ts: String,
+    @SerialName("id") val id: String
+)
+
+@Serializable
+data class TasksSafetyCenterAuditListResponseItemsItem(
+    @SerialName("id") val id: String,
+    @SerialName("ts") val ts: String,
+    @SerialName("actor") val actor: String,
+    @SerialName("action") val action: String,
+    @SerialName("target") val target: String?,
+    @SerialName("detail") val detail: Map<String, JsonElement>,
+    @SerialName("ok") val ok: Boolean,
+    @SerialName("decision_id") val decisionId: String?
+)
+
+@Serializable
+data class TasksSafetyCenterAuditListResponseNextCursor(
+    @SerialName("ts") val ts: String,
+    @SerialName("id") val id: String
+)
+
+@Serializable
+enum class TasksSafetyCenterAuditListResponseKillState {
+    @SerialName("off") OFF,
+    @SerialName("on") ON,
+    @SerialName("unreadable") UNREADABLE
+}
+
+@Serializable
+data class TasksSafetyCenterAuditListResponseKill(
+    @SerialName("state") val state: TasksSafetyCenterAuditListResponseKillState,
+    @SerialName("epoch") val epoch: Int?,
+    @SerialName("changed_at") val changedAt: String?
+)
+
+@Serializable
+enum class TasksSafetyCenterPowerLevelSetResponsePowerPowerClass {
+    @SerialName("A") A,
+    @SerialName("B") B,
+    @SerialName("C") C
+}
+
+@Serializable
+data class TasksSafetyCenterPowerLevelSetResponsePower(
+    @SerialName("id") val id: String,
+    @SerialName("name") val name: String,
+    @SerialName("owner_squad") val ownerSquad: String?,
+    @SerialName("power_class") val powerClass: TasksSafetyCenterPowerLevelSetResponsePowerPowerClass,
+    @SerialName("autonomy_current") val autonomyCurrent: Int,
+    @SerialName("max_level") val maxLevel: Int,
+    @SerialName("registry_max_level") val registryMaxLevel: Int,
+    @SerialName("reversible") val reversible: Boolean,
+    @SerialName("personal_or_irreversible") val personalOrIrreversible: Boolean,
+    @SerialName("needs_confirm") val needsConfirm: Boolean
+)
+
+@Serializable
+enum class TasksSafetyCenterPowerLevelSetResponseKillState {
+    @SerialName("off") OFF,
+    @SerialName("on") ON,
+    @SerialName("unreadable") UNREADABLE
+}
+
+@Serializable
+data class TasksSafetyCenterPowerLevelSetResponseKill(
+    @SerialName("state") val state: TasksSafetyCenterPowerLevelSetResponseKillState,
+    @SerialName("epoch") val epoch: Int?,
+    @SerialName("changed_at") val changedAt: String?
+)
+
+@Serializable
+enum class TasksSafetyCenterPowersListResponseItemsItemPowerClass {
+    @SerialName("A") A,
+    @SerialName("B") B,
+    @SerialName("C") C
+}
+
+@Serializable
+data class TasksSafetyCenterPowersListResponseItemsItem(
+    @SerialName("id") val id: String,
+    @SerialName("name") val name: String,
+    @SerialName("owner_squad") val ownerSquad: String?,
+    @SerialName("power_class") val powerClass: TasksSafetyCenterPowersListResponseItemsItemPowerClass,
+    @SerialName("autonomy_current") val autonomyCurrent: Int,
+    @SerialName("max_level") val maxLevel: Int,
+    @SerialName("registry_max_level") val registryMaxLevel: Int,
+    @SerialName("reversible") val reversible: Boolean,
+    @SerialName("personal_or_irreversible") val personalOrIrreversible: Boolean,
+    @SerialName("needs_confirm") val needsConfirm: Boolean
+)
+
+@Serializable
+enum class TasksSafetyCenterPowersListResponseKillState {
+    @SerialName("off") OFF,
+    @SerialName("on") ON,
+    @SerialName("unreadable") UNREADABLE
+}
+
+@Serializable
+data class TasksSafetyCenterPowersListResponseKill(
+    @SerialName("state") val state: TasksSafetyCenterPowersListResponseKillState,
+    @SerialName("epoch") val epoch: Int?,
+    @SerialName("changed_at") val changedAt: String?
+)
+
+@Serializable
+enum class TasksSafetyCenterStatusResponseKillState {
+    @SerialName("off") OFF,
+    @SerialName("on") ON,
+    @SerialName("unreadable") UNREADABLE
+}
+
+@Serializable
+data class TasksSafetyCenterStatusResponseKill(
+    @SerialName("state") val state: TasksSafetyCenterStatusResponseKillState,
+    @SerialName("epoch") val epoch: Int?,
+    @SerialName("changed_at") val changedAt: String?
 )
 
 @Serializable

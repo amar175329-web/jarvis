@@ -4,11 +4,17 @@
   "kind": "feature",
   "owner_squad": "S22",
   "phase": 2,
-  "status": "planned",
+  "status": "built",
   "autonomy_default": "L0",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "group": "command-center",
-  "does": "S22: approval requests (confirm before risky powers)",
-  "uses": [],
+  "does": "One-time automation approvals bound to exact definition hashes with owner revoke",
+  "uses": [
+    "api.auth",
+    "packages.brain",
+    "packages.harness",
+    "packages.safety",
+    "features.system.safety-center"
+  ],
   "knows": []
 }

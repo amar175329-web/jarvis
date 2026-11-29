@@ -15,6 +15,8 @@ const MemoryWorkspacePage = lazy(() => import('../../features/core-workspace/mem
 const InsightsPage = lazy(() => import('../../features/core-workspace/insights/ui/InsightsPage').then((m) => ({ default: m.InsightsPage })));
 const BoardsPage = lazy(() => import('../../features/core-workspace/boards/ui/BoardsPage').then((m) => ({ default: m.BoardsPage })));
 const HistoryPage = lazy(() => import('../../features/core-workspace/history/ui/HistoryPage').then((m) => ({ default: m.HistoryPage })));
+const SafetyCenterPage = lazy(() => import('../../features/system/safety-center/ui/SafetyCenterPage').then((m) => ({ default: m.SafetyCenterPage })));
+const ApprovalsPage = lazy(() => import('../../command-center/approvals/ui/ApprovalsPage').then((m) => ({ default: m.ApprovalsPage })));
 
 export function App() {
   const [authState, setAuthState] = useState<AuthGateState>('loading');
@@ -103,6 +105,8 @@ export function App() {
           {page === 'insights' && <InsightsPage />}
           {page === 'boards' && <BoardsPage />}
           {page === 'history' && <HistoryPage />}
+          {page === 'safety' && <SafetyCenterPage />}
+          {page === 'approvals' && <ApprovalsPage />}
           <MorePage active={page === 'more'} query={query} />
         </main>
       </div>
