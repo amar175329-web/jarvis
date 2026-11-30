@@ -5,10 +5,12 @@
   "group": "customize",
   "owner_squad": "S11",
   "phase": 2,
-  "status": "planned",
-  "does": "Plugins screen",
-  "uses": [],
+  "status": "built",
+  "does": "Owner-managed plugin metadata and adapter status without executing external actions",
+  "uses": [
+    "features.customize.connectors"
+  ],
   "knows": [],
   "autonomy_default": "L0",
-  "version": "0.0.1"
+  "version": "0.1.0"
 }

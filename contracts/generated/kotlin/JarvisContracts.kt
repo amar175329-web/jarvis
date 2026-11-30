@@ -91,6 +91,21 @@ object JarvisRoutes {
     const val TASKS_SAFETY_CENTER_AUDIT_LIST = "/api/tasks/safety-center.audit.list"
     const val TASKS_APPROVALS_LIST = "/api/tasks/approvals.list"
     const val TASKS_APPROVALS_REVOKE = "/api/tasks/approvals.revoke"
+    const val TASKS_SKILLS_LIST = "/api/tasks/skills.list"
+    const val TASKS_SKILLS_ADD = "/api/tasks/skills.add"
+    const val TASKS_SKILLS_UPDATE = "/api/tasks/skills.update"
+    const val TASKS_SKILLS_REMOVE = "/api/tasks/skills.remove"
+    const val TASKS_PLUGINS_LIST = "/api/tasks/plugins.list"
+    const val TASKS_PLUGINS_ADD = "/api/tasks/plugins.add"
+    const val TASKS_PLUGINS_ENABLE = "/api/tasks/plugins.enable"
+    const val TASKS_PLUGINS_REMOVE = "/api/tasks/plugins.remove"
+    const val TASKS_CONNECTORS_LIST = "/api/tasks/connectors.list"
+    const val TASKS_CONNECTORS_ADD = "/api/tasks/connectors.add"
+    const val TASKS_CONNECTORS_UPDATE = "/api/tasks/connectors.update"
+    const val TASKS_CONNECTORS_PERMISSIONS = "/api/tasks/connectors.permissions"
+    const val TASKS_CONNECTORS_REMOVE = "/api/tasks/connectors.remove"
+    const val TASKS_API_KEYS_LIST = "/api/tasks/api-keys.list"
+    const val TASKS_API_KEYS_REVOKE = "/api/tasks/api-keys.revoke"
 }
 
 @Serializable
@@ -801,6 +816,33 @@ data class TasksActivityLogsListResponse(
 )
 
 @Serializable
+class TasksApiKeysListRequest
+
+@Serializable
+data class TasksApiKeysListResponse(
+    @SerialName("items") val items: List<TasksApiKeysListResponseItemsItem>,
+    @SerialName("actionsBlocked") val actionsBlocked: Boolean
+)
+
+@Serializable
+data class TasksApiKeysRevokeRequest(
+    @SerialName("id") val id: String,
+    @SerialName("confirmed") val confirmed: Boolean
+)
+
+@Serializable
+data class TasksApiKeysRevokeResponse(
+    @SerialName("id") val id: String,
+    @SerialName("provider") val provider: String,
+    @SerialName("label") val label: String,
+    @SerialName("fingerprint") val fingerprint: String,
+    @SerialName("status") val status: TasksApiKeysRevokeResponseStatus,
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("expires_at") val expiresAt: String?,
+    @SerialName("revoked_at") val revokedAt: String?
+)
+
+@Serializable
 data class TasksApprovalsListRequest(
     @SerialName("limit") val limit: Int? = null,
     @SerialName("before") val before: TasksApprovalsListRequestBefore? = null,
@@ -932,6 +974,98 @@ data class TasksBoardsTaskUnlinkResponse(
 )
 
 @Serializable
+data class TasksConnectorsAddRequest(
+    @SerialName("key") val key: String,
+    @SerialName("name") val name: String,
+    @SerialName("provider") val provider: String,
+    @SerialName("transport") val transport: TasksConnectorsAddRequestTransport,
+    @SerialName("endpoint") val endpoint: String,
+    @SerialName("permissions") val permissions: List<TasksConnectorsAddRequestPermissionsItem>,
+    @SerialName("confirmed") val confirmed: Boolean
+)
+
+@Serializable
+data class TasksConnectorsAddResponse(
+    @SerialName("id") val id: String,
+    @SerialName("key") val key: String,
+    @SerialName("name") val name: String,
+    @SerialName("kind") val kind: TasksConnectorsAddResponseKind,
+    @SerialName("enabled") val enabled: Boolean,
+    @SerialName("installed_at") val installedAt: String?,
+    @SerialName("provider") val provider: String?,
+    @SerialName("status") val status: String,
+    @SerialName("summary") val summary: String? = null,
+    @SerialName("config") val config: Map<String, JsonElement>
+)
+
+@Serializable
+class TasksConnectorsListRequest
+
+@Serializable
+data class TasksConnectorsListResponse(
+    @SerialName("items") val items: List<TasksConnectorsListResponseItemsItem>,
+    @SerialName("actionsBlocked") val actionsBlocked: Boolean,
+    @SerialName("killSwitch") val killSwitch: TasksConnectorsListResponseKillSwitch,
+    @SerialName("providers") val providers: List<Map<String, JsonElement>>
+)
+
+@Serializable
+data class TasksConnectorsPermissionsRequest(
+    @SerialName("id") val id: String,
+    @SerialName("permissions") val permissions: List<TasksConnectorsPermissionsRequestPermissionsItem>,
+    @SerialName("confirmed") val confirmed: Boolean
+)
+
+@Serializable
+data class TasksConnectorsPermissionsResponse(
+    @SerialName("id") val id: String,
+    @SerialName("key") val key: String,
+    @SerialName("name") val name: String,
+    @SerialName("kind") val kind: TasksConnectorsPermissionsResponseKind,
+    @SerialName("enabled") val enabled: Boolean,
+    @SerialName("installed_at") val installedAt: String?,
+    @SerialName("provider") val provider: String?,
+    @SerialName("status") val status: String,
+    @SerialName("summary") val summary: String? = null,
+    @SerialName("config") val config: Map<String, JsonElement>
+)
+
+@Serializable
+data class TasksConnectorsRemoveRequest(
+    @SerialName("id") val id: String,
+    @SerialName("confirmed") val confirmed: Boolean
+)
+
+@Serializable
+data class TasksConnectorsRemoveResponse(
+    @SerialName("id") val id: String,
+    @SerialName("removed") val removed: Boolean
+)
+
+@Serializable
+data class TasksConnectorsUpdateRequest(
+    @SerialName("id") val id: String,
+    @SerialName("name") val name: String? = null,
+    @SerialName("endpoint") val endpoint: String? = null,
+    @SerialName("transport") val transport: TasksConnectorsUpdateRequestTransport? = null,
+    @SerialName("confirmed") val confirmed: Boolean
+)
+
+@Serializable
+data class TasksConnectorsUpdateResponse(
+    @SerialName("id") val id: String,
+    @SerialName("key") val key: String,
+    @SerialName("name") val name: String,
+    @SerialName("kind") val kind: TasksConnectorsUpdateResponseKind,
+    @SerialName("enabled") val enabled: Boolean,
+    @SerialName("installed_at") val installedAt: String?,
+    @SerialName("provider") val provider: String?,
+    @SerialName("status") val status: String,
+    @SerialName("summary") val summary: String? = null,
+    @SerialName("config") val config: Map<String, JsonElement>
+)
+
+@Serializable
 data class TasksHistoryMessagesListRequest(
     @SerialName("thread_id") val threadId: String,
     @SerialName("before_sequence") val beforeSequence: Int? = null,
@@ -971,6 +1105,72 @@ data class TasksInsightsOverviewResponse(
     @SerialName("activity") val activity: TasksInsightsOverviewResponseActivity,
     @SerialName("truncated") val truncated: Boolean,
     @SerialName("generated_at") val generatedAt: String
+)
+
+@Serializable
+data class TasksPluginsAddRequest(
+    @SerialName("key") val key: String,
+    @SerialName("name") val name: String,
+    @SerialName("reference_url") val referenceUrl: String,
+    @SerialName("confirmed") val confirmed: Boolean
+)
+
+@Serializable
+data class TasksPluginsAddResponse(
+    @SerialName("id") val id: String,
+    @SerialName("key") val key: String,
+    @SerialName("name") val name: String,
+    @SerialName("kind") val kind: TasksPluginsAddResponseKind,
+    @SerialName("enabled") val enabled: Boolean,
+    @SerialName("installed_at") val installedAt: String?,
+    @SerialName("provider") val provider: String?,
+    @SerialName("status") val status: String,
+    @SerialName("summary") val summary: String? = null,
+    @SerialName("config") val config: Map<String, JsonElement>
+)
+
+@Serializable
+data class TasksPluginsEnableRequest(
+    @SerialName("id") val id: String,
+    @SerialName("enabled") val enabled: Boolean,
+    @SerialName("confirmed") val confirmed: Boolean
+)
+
+@Serializable
+data class TasksPluginsEnableResponse(
+    @SerialName("id") val id: String,
+    @SerialName("key") val key: String,
+    @SerialName("name") val name: String,
+    @SerialName("kind") val kind: TasksPluginsEnableResponseKind,
+    @SerialName("enabled") val enabled: Boolean,
+    @SerialName("installed_at") val installedAt: String?,
+    @SerialName("provider") val provider: String?,
+    @SerialName("status") val status: String,
+    @SerialName("summary") val summary: String? = null,
+    @SerialName("config") val config: Map<String, JsonElement>
+)
+
+@Serializable
+class TasksPluginsListRequest
+
+@Serializable
+data class TasksPluginsListResponse(
+    @SerialName("items") val items: List<TasksPluginsListResponseItemsItem>,
+    @SerialName("actionsBlocked") val actionsBlocked: Boolean,
+    @SerialName("killSwitch") val killSwitch: TasksPluginsListResponseKillSwitch,
+    @SerialName("catalog") val catalog: List<Map<String, JsonElement>>
+)
+
+@Serializable
+data class TasksPluginsRemoveRequest(
+    @SerialName("id") val id: String,
+    @SerialName("confirmed") val confirmed: Boolean
+)
+
+@Serializable
+data class TasksPluginsRemoveResponse(
+    @SerialName("id") val id: String,
+    @SerialName("removed") val removed: Boolean
 )
 
 @Serializable
@@ -1022,6 +1222,74 @@ class TasksSafetyCenterStatusRequest
 data class TasksSafetyCenterStatusResponse(
     @SerialName("kill") val kill: TasksSafetyCenterStatusResponseKill,
     @SerialName("controls_enabled") val controlsEnabled: Boolean
+)
+
+@Serializable
+data class TasksSkillsAddRequest(
+    @SerialName("key") val key: String,
+    @SerialName("name") val name: String,
+    @SerialName("summary") val summary: String,
+    @SerialName("confirmed") val confirmed: Boolean
+)
+
+@Serializable
+data class TasksSkillsAddResponse(
+    @SerialName("id") val id: String,
+    @SerialName("key") val key: String,
+    @SerialName("name") val name: String,
+    @SerialName("kind") val kind: TasksSkillsAddResponseKind,
+    @SerialName("enabled") val enabled: Boolean,
+    @SerialName("installed_at") val installedAt: String?,
+    @SerialName("provider") val provider: String?,
+    @SerialName("status") val status: String,
+    @SerialName("summary") val summary: String? = null,
+    @SerialName("config") val config: Map<String, JsonElement>
+)
+
+@Serializable
+class TasksSkillsListRequest
+
+@Serializable
+data class TasksSkillsListResponse(
+    @SerialName("items") val items: List<TasksSkillsListResponseItemsItem>,
+    @SerialName("actionsBlocked") val actionsBlocked: Boolean,
+    @SerialName("killSwitch") val killSwitch: TasksSkillsListResponseKillSwitch,
+    @SerialName("catalog") val catalog: List<Map<String, JsonElement>>
+)
+
+@Serializable
+data class TasksSkillsRemoveRequest(
+    @SerialName("id") val id: String,
+    @SerialName("confirmed") val confirmed: Boolean
+)
+
+@Serializable
+data class TasksSkillsRemoveResponse(
+    @SerialName("id") val id: String,
+    @SerialName("removed") val removed: Boolean
+)
+
+@Serializable
+data class TasksSkillsUpdateRequest(
+    @SerialName("id") val id: String,
+    @SerialName("key") val key: String,
+    @SerialName("name") val name: String,
+    @SerialName("summary") val summary: String,
+    @SerialName("confirmed") val confirmed: Boolean
+)
+
+@Serializable
+data class TasksSkillsUpdateResponse(
+    @SerialName("id") val id: String,
+    @SerialName("key") val key: String,
+    @SerialName("name") val name: String,
+    @SerialName("kind") val kind: TasksSkillsUpdateResponseKind,
+    @SerialName("enabled") val enabled: Boolean,
+    @SerialName("installed_at") val installedAt: String?,
+    @SerialName("provider") val provider: String?,
+    @SerialName("status") val status: String,
+    @SerialName("summary") val summary: String? = null,
+    @SerialName("config") val config: Map<String, JsonElement>
 )
 
 @Serializable
@@ -1666,6 +1934,32 @@ data class TasksActivityLogsListResponseItemsItem(
 )
 
 @Serializable
+enum class TasksApiKeysListResponseItemsItemStatus {
+    @SerialName("active") ACTIVE,
+    @SerialName("revoked") REVOKED,
+    @SerialName("expired") EXPIRED
+}
+
+@Serializable
+data class TasksApiKeysListResponseItemsItem(
+    @SerialName("id") val id: String,
+    @SerialName("provider") val provider: String,
+    @SerialName("label") val label: String,
+    @SerialName("fingerprint") val fingerprint: String,
+    @SerialName("status") val status: TasksApiKeysListResponseItemsItemStatus,
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("expires_at") val expiresAt: String?,
+    @SerialName("revoked_at") val revokedAt: String?
+)
+
+@Serializable
+enum class TasksApiKeysRevokeResponseStatus {
+    @SerialName("active") ACTIVE,
+    @SerialName("revoked") REVOKED,
+    @SerialName("expired") EXPIRED
+}
+
+@Serializable
 data class TasksApprovalsListRequestBefore(
     @SerialName("created_at") val createdAt: String,
     @SerialName("id") val id: String
@@ -1830,6 +2124,85 @@ data class TasksBoardsTasksAvailableResponseTasksItem(
 )
 
 @Serializable
+enum class TasksConnectorsAddRequestTransport {
+    @SerialName("rest") REST,
+    @SerialName("mcp-streamable-http") MCP_STREAMABLE_HTTP,
+    @SerialName("mcp-sse") MCP_SSE
+}
+
+@Serializable
+enum class TasksConnectorsAddRequestPermissionsItem {
+    @SerialName("read") READ,
+    @SerialName("write") WRITE,
+    @SerialName("send") SEND,
+    @SerialName("delete") DELETE
+}
+
+@Serializable
+enum class TasksConnectorsAddResponseKind {
+    @SerialName("skill") SKILL,
+    @SerialName("plugin") PLUGIN,
+    @SerialName("connector") CONNECTOR
+}
+
+@Serializable
+enum class TasksConnectorsListResponseItemsItemKind {
+    @SerialName("skill") SKILL,
+    @SerialName("plugin") PLUGIN,
+    @SerialName("connector") CONNECTOR
+}
+
+@Serializable
+data class TasksConnectorsListResponseItemsItem(
+    @SerialName("id") val id: String,
+    @SerialName("key") val key: String,
+    @SerialName("name") val name: String,
+    @SerialName("kind") val kind: TasksConnectorsListResponseItemsItemKind,
+    @SerialName("enabled") val enabled: Boolean,
+    @SerialName("installed_at") val installedAt: String?,
+    @SerialName("provider") val provider: String?,
+    @SerialName("status") val status: String,
+    @SerialName("summary") val summary: String? = null,
+    @SerialName("config") val config: Map<String, JsonElement>
+)
+
+@Serializable
+enum class TasksConnectorsListResponseKillSwitch {
+    @SerialName("off") OFF,
+    @SerialName("on") ON,
+    @SerialName("unreadable") UNREADABLE
+}
+
+@Serializable
+enum class TasksConnectorsPermissionsRequestPermissionsItem {
+    @SerialName("read") READ,
+    @SerialName("write") WRITE,
+    @SerialName("send") SEND,
+    @SerialName("delete") DELETE
+}
+
+@Serializable
+enum class TasksConnectorsPermissionsResponseKind {
+    @SerialName("skill") SKILL,
+    @SerialName("plugin") PLUGIN,
+    @SerialName("connector") CONNECTOR
+}
+
+@Serializable
+enum class TasksConnectorsUpdateRequestTransport {
+    @SerialName("rest") REST,
+    @SerialName("mcp-streamable-http") MCP_STREAMABLE_HTTP,
+    @SerialName("mcp-sse") MCP_SSE
+}
+
+@Serializable
+enum class TasksConnectorsUpdateResponseKind {
+    @SerialName("skill") SKILL,
+    @SerialName("plugin") PLUGIN,
+    @SerialName("connector") CONNECTOR
+}
+
+@Serializable
 enum class TasksHistoryMessagesListResponseMessagesItemRole {
     @SerialName("user") USER,
     @SerialName("assistant") ASSISTANT
@@ -1878,6 +2251,48 @@ data class TasksInsightsOverviewResponseActivity(
     @SerialName("successful") val successful: Int,
     @SerialName("daily") val daily: List<TasksInsightsOverviewResponseActivityDailyItem>
 )
+
+@Serializable
+enum class TasksPluginsAddResponseKind {
+    @SerialName("skill") SKILL,
+    @SerialName("plugin") PLUGIN,
+    @SerialName("connector") CONNECTOR
+}
+
+@Serializable
+enum class TasksPluginsEnableResponseKind {
+    @SerialName("skill") SKILL,
+    @SerialName("plugin") PLUGIN,
+    @SerialName("connector") CONNECTOR
+}
+
+@Serializable
+enum class TasksPluginsListResponseItemsItemKind {
+    @SerialName("skill") SKILL,
+    @SerialName("plugin") PLUGIN,
+    @SerialName("connector") CONNECTOR
+}
+
+@Serializable
+data class TasksPluginsListResponseItemsItem(
+    @SerialName("id") val id: String,
+    @SerialName("key") val key: String,
+    @SerialName("name") val name: String,
+    @SerialName("kind") val kind: TasksPluginsListResponseItemsItemKind,
+    @SerialName("enabled") val enabled: Boolean,
+    @SerialName("installed_at") val installedAt: String?,
+    @SerialName("provider") val provider: String?,
+    @SerialName("status") val status: String,
+    @SerialName("summary") val summary: String? = null,
+    @SerialName("config") val config: Map<String, JsonElement>
+)
+
+@Serializable
+enum class TasksPluginsListResponseKillSwitch {
+    @SerialName("off") OFF,
+    @SerialName("on") ON,
+    @SerialName("unreadable") UNREADABLE
+}
 
 @Serializable
 data class TasksSafetyCenterAuditListRequestBefore(
@@ -2000,6 +2415,48 @@ data class TasksSafetyCenterStatusResponseKill(
     @SerialName("epoch") val epoch: Int?,
     @SerialName("changed_at") val changedAt: String?
 )
+
+@Serializable
+enum class TasksSkillsAddResponseKind {
+    @SerialName("skill") SKILL,
+    @SerialName("plugin") PLUGIN,
+    @SerialName("connector") CONNECTOR
+}
+
+@Serializable
+enum class TasksSkillsListResponseItemsItemKind {
+    @SerialName("skill") SKILL,
+    @SerialName("plugin") PLUGIN,
+    @SerialName("connector") CONNECTOR
+}
+
+@Serializable
+data class TasksSkillsListResponseItemsItem(
+    @SerialName("id") val id: String,
+    @SerialName("key") val key: String,
+    @SerialName("name") val name: String,
+    @SerialName("kind") val kind: TasksSkillsListResponseItemsItemKind,
+    @SerialName("enabled") val enabled: Boolean,
+    @SerialName("installed_at") val installedAt: String?,
+    @SerialName("provider") val provider: String?,
+    @SerialName("status") val status: String,
+    @SerialName("summary") val summary: String? = null,
+    @SerialName("config") val config: Map<String, JsonElement>
+)
+
+@Serializable
+enum class TasksSkillsListResponseKillSwitch {
+    @SerialName("off") OFF,
+    @SerialName("on") ON,
+    @SerialName("unreadable") UNREADABLE
+}
+
+@Serializable
+enum class TasksSkillsUpdateResponseKind {
+    @SerialName("skill") SKILL,
+    @SerialName("plugin") PLUGIN,
+    @SerialName("connector") CONNECTOR
+}
 
 @Serializable
 enum class TasksTasksCancelResponseTaskStatus {

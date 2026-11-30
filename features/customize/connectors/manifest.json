@@ -5,10 +5,17 @@
   "group": "customize",
   "owner_squad": "S11",
   "phase": 2,
-  "status": "planned",
-  "does": "Connectors & Integrations screen",
-  "uses": [],
+  "status": "built",
+  "does": "Owner-scoped connector registry, MCP/API configuration metadata, permissions and status UI",
+  "uses": [
+    "api.auth",
+    "packages.brain",
+    "packages.harness",
+    "features.customize.skills",
+    "features.customize.plugins",
+    "features.customize.url-discover"
+  ],
   "knows": [],
   "autonomy_default": "L0",
-  "version": "0.0.1"
+  "version": "0.1.0"
 }

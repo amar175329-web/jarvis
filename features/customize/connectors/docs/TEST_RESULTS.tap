@@ -1,0 +1,140 @@
+TAP version 13
+# Subtest: all requested integrations are present but explicitly non-live placeholders
+ok 1 - all requested integrations are present but explicitly non-live placeholders
+  ---
+  duration_ms: 0.631398
+  type: 'test'
+  ...
+# Subtest: MCP/API connector metadata validates endpoint without accepting credentials
+ok 2 - MCP/API connector metadata validates endpoint without accepting credentials
+  ---
+  duration_ms: 0.668743
+  type: 'test'
+  ...
+# (node:3950) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: connector config write is owner-authenticated, anon-key only, and audit precedes kill read then mutation
+ok 3 - connector config write is owner-authenticated, anon-key only, and audit precedes kill read then mutation
+  ---
+  duration_ms: 28.367027
+  type: 'test'
+  ...
+# Subtest: connector write is denied while kill switch is ON and no registry mutation happens
+ok 4 - connector write is denied while kill switch is ON and no registry mutation happens
+  ---
+  duration_ms: 4.192614
+  type: 'test'
+  ...
+# Subtest: connector handler rejects secret-bearing fields before any database request
+ok 5 - connector handler rejects secret-bearing fields before any database request
+  ---
+  duration_ms: 0.868097
+  type: 'test'
+  ...
+# Subtest: L0/L1 power seed is blocked even when kill switch is OFF
+ok 6 - L0/L1 power seed is blocked even when kill switch is OFF
+  ---
+  duration_ms: 1.53741
+  type: 'test'
+  ...
+# Subtest: 0090 D3 migration is additive and proposal-only
+ok 7 - 0090 D3 migration is additive and proposal-only
+  ---
+  duration_ms: 0.799545
+  type: 'test'
+  ...
+# Subtest: both credential tables enable and force RLS with owner auth.uid policies
+ok 8 - both credential tables enable and force RLS with owner auth.uid policies
+  ---
+  duration_ms: 0.320251
+  type: 'test'
+  ...
+# Subtest: anon receives no grant and no plaintext secret column is proposed
+ok 9 - anon receives no grant and no plaintext secret column is proposed
+  ---
+  duration_ms: 0.242426
+  type: 'test'
+  ...
+# Subtest: plugin references are catalogue-only and licence claims stay unverified
+ok 10 - plugin references are catalogue-only and licence claims stay unverified
+  ---
+  duration_ms: 0.670756
+  type: 'test'
+  ...
+# Subtest: plugin metadata is allow-listed and URL constrained
+ok 11 - plugin metadata is allow-listed and URL constrained
+  ---
+  duration_ms: 0.305749
+  type: 'test'
+  ...
+# Subtest: skill references remain reference-only and do not assert licences
+ok 12 - skill references remain reference-only and do not assert licences
+  ---
+  duration_ms: 0.627692
+  type: 'test'
+  ...
+# Subtest: skill metadata accepts only a constrained descriptor
+ok 13 - skill metadata accepts only a constrained descriptor
+  ---
+  duration_ms: 0.764734
+  type: 'test'
+  ...
+# Subtest: URL Discover normalizes safe URLs locally and identifies known domains
+ok 14 - URL Discover normalizes safe URLs locally and identifies known domains
+  ---
+  duration_ms: 1.140722
+  type: 'test'
+  ...
+# Subtest: URL Discover rejects unsafe schemes, embedded auth, query strings and fragments
+ok 15 - URL Discover rejects unsafe schemes, embedded auth, query strings and fragments
+  ---
+  duration_ms: 0.157672
+  type: 'test'
+  ...
+# Subtest: URL Discover rejects local/private network hosts
+ok 16 - URL Discover rejects local/private network hosts
+  ---
+  duration_ms: 1.173005
+  type: 'test'
+  ...
+# Subtest: URL Discover rejects malformed and oversized input
+ok 17 - URL Discover rejects malformed and oversized input
+  ---
+  duration_ms: 0.217039
+  type: 'test'
+  ...
+# (node:4005) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: API Management list returns safe metadata only and never ciphertext
+ok 18 - API Management list returns safe metadata only and never ciphertext
+  ---
+  duration_ms: 55.085529
+  type: 'test'
+  ...
+# Subtest: API Management revoke rejects any credential value in the browser payload
+ok 19 - API Management revoke rejects any credential value in the browser payload
+  ---
+  duration_ms: 1.733459
+  type: 'test'
+  ...
+# Subtest: vault projection returns only safe metadata fields
+ok 20 - vault projection returns only safe metadata fields
+  ---
+  duration_ms: 1.139366
+  type: 'test'
+  ...
+# Subtest: revocation state is visible without exposing credential content
+ok 21 - revocation state is visible without exposing credential content
+  ---
+  duration_ms: 0.119766
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 776.662507

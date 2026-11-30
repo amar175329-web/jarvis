@@ -269,6 +269,32 @@ const ApprovalItem = z.object({
   created_at: UtcTime,
 }).strict();
 
+// S11 Customize (Skills, Plugins, Connectors) + API Management schemas (CR-D3-B1-LEAD-API).
+const S11ConnectorPermission = z.enum(['read', 'write', 'send', 'delete']);
+const S11ConnectorTransport = z.enum(['rest', 'mcp-streamable-http', 'mcp-sse']);
+const S11LibraryItem = z.object({
+  id: Uuid,
+  key: z.string().min(1).max(80),
+  name: z.string().min(1).max(80),
+  kind: z.enum(['skill', 'plugin', 'connector']),
+  enabled: z.boolean(),
+  installed_at: UtcTime.nullable(),
+  provider: z.string().max(80).nullable(),
+  status: z.string().max(80),
+  summary: z.string().max(160).optional(),
+  config: z.record(z.unknown()),
+}).strict();
+const S11VaultRecord = z.object({
+  id: Uuid,
+  provider: z.string().min(1).max(80),
+  label: z.string().min(1).max(80),
+  fingerprint: z.string().min(1).max(120),
+  status: z.enum(['active', 'revoked', 'expired']),
+  created_at: UtcTime,
+  expires_at: UtcTime.nullable(),
+  revoked_at: UtcTime.nullable(),
+}).strict();
+
 export const ROUTES = {
   'auth.session.create': route({
     path: '/api/auth/session.create', method: 'POST', auth: 'none', killSensitive: false, errors: ['bad_request', 'unauthorized', 'forbidden', 'unavailable'],
@@ -974,6 +1000,112 @@ export const ROUTES = {
       kill: SafetyKillView,
       controls_enabled: z.literal(true),
     }).strict(),
+  }),
+  // S11 Customize (Skills, Plugins, Connectors) + API Management (CR-D3-B1-LEAD-API).
+  'tasks.skills.list': route({
+    path: '/api/tasks/skills.list', method: 'POST', auth: 'owner', killSensitive: false,
+    errors: ['bad_request', 'forbidden', 'unavailable'],
+    summary: 'List owner skill metadata entries and built-in safe catalog.',
+    input: Empty,
+    output: z.object({ items: z.array(S11LibraryItem), actionsBlocked: z.boolean(), killSwitch: z.enum(['off', 'on', 'unreadable']), catalog: z.array(z.record(z.unknown())) }).strict(),
+  }),
+  'tasks.skills.add': route({
+    path: '/api/tasks/skills.add', method: 'POST', auth: 'owner', killSensitive: true,
+    errors: ['bad_request', 'forbidden', 'conflict', 'kill_switch_on', 'unavailable'],
+    summary: 'Register owner skill metadata entry (L2 + explicit confirmation).',
+    input: z.object({ key: z.string().min(1).max(60), name: z.string().min(1).max(80), summary: z.string().max(160), confirmed: z.boolean() }).strict(),
+    output: S11LibraryItem,
+  }),
+  'tasks.skills.update': route({
+    path: '/api/tasks/skills.update', method: 'POST', auth: 'owner', killSensitive: true,
+    errors: ['bad_request', 'forbidden', 'conflict', 'kill_switch_on', 'unavailable'],
+    summary: 'Update owner skill metadata entry (L2 + explicit confirmation).',
+    input: z.object({ id: Uuid, key: z.string().min(1).max(60), name: z.string().min(1).max(80), summary: z.string().max(160), confirmed: z.boolean() }).strict(),
+    output: S11LibraryItem,
+  }),
+  'tasks.skills.remove': route({
+    path: '/api/tasks/skills.remove', method: 'POST', auth: 'owner', killSensitive: true,
+    errors: ['bad_request', 'forbidden', 'conflict', 'kill_switch_on', 'unavailable'],
+    summary: 'Remove owner skill metadata entry (L2 + explicit confirmation).',
+    input: z.object({ id: Uuid, confirmed: z.boolean() }).strict(),
+    output: z.object({ id: Uuid, removed: z.literal(true) }).strict(),
+  }),
+  'tasks.plugins.list': route({
+    path: '/api/tasks/plugins.list', method: 'POST', auth: 'owner', killSensitive: false,
+    errors: ['bad_request', 'forbidden', 'unavailable'],
+    summary: 'List owner plugin metadata entries and built-in catalog.',
+    input: Empty,
+    output: z.object({ items: z.array(S11LibraryItem), actionsBlocked: z.boolean(), killSwitch: z.enum(['off', 'on', 'unreadable']), catalog: z.array(z.record(z.unknown())) }).strict(),
+  }),
+  'tasks.plugins.add': route({
+    path: '/api/tasks/plugins.add', method: 'POST', auth: 'owner', killSensitive: true,
+    errors: ['bad_request', 'forbidden', 'conflict', 'kill_switch_on', 'unavailable'],
+    summary: 'Register owner plugin metadata entry (L2 + explicit confirmation).',
+    input: z.object({ key: z.string().min(1).max(60), name: z.string().min(1).max(80), reference_url: z.string().url().max(300), confirmed: z.boolean() }).strict(),
+    output: S11LibraryItem,
+  }),
+  'tasks.plugins.enable': route({
+    path: '/api/tasks/plugins.enable', method: 'POST', auth: 'owner', killSensitive: true,
+    errors: ['bad_request', 'forbidden', 'conflict', 'kill_switch_on', 'unavailable'],
+    summary: 'Toggle enabled flag on an owner plugin metadata entry (L2 + explicit confirmation).',
+    input: z.object({ id: Uuid, enabled: z.boolean(), confirmed: z.boolean() }).strict(),
+    output: S11LibraryItem,
+  }),
+  'tasks.plugins.remove': route({
+    path: '/api/tasks/plugins.remove', method: 'POST', auth: 'owner', killSensitive: true,
+    errors: ['bad_request', 'forbidden', 'conflict', 'kill_switch_on', 'unavailable'],
+    summary: 'Remove owner plugin metadata entry (L2 + explicit confirmation).',
+    input: z.object({ id: Uuid, confirmed: z.boolean() }).strict(),
+    output: z.object({ id: Uuid, removed: z.literal(true) }).strict(),
+  }),
+  'tasks.connectors.list': route({
+    path: '/api/tasks/connectors.list', method: 'POST', auth: 'owner', killSensitive: false,
+    errors: ['bad_request', 'forbidden', 'unavailable'],
+    summary: 'List owner connector metadata entries and safe provider descriptors.',
+    input: Empty,
+    output: z.object({ items: z.array(S11LibraryItem), actionsBlocked: z.boolean(), killSwitch: z.enum(['off', 'on', 'unreadable']), providers: z.array(z.record(z.unknown())) }).strict(),
+  }),
+  'tasks.connectors.add': route({
+    path: '/api/tasks/connectors.add', method: 'POST', auth: 'owner', killSensitive: true,
+    errors: ['bad_request', 'forbidden', 'conflict', 'kill_switch_on', 'unavailable'],
+    summary: 'Save owner MCP/REST connector metadata without credentials (L2 + explicit confirmation).',
+    input: z.object({ key: z.string().min(1).max(60), name: z.string().min(1).max(80), provider: z.string().min(1).max(60), transport: S11ConnectorTransport, endpoint: z.string().url().max(300), permissions: z.array(S11ConnectorPermission), confirmed: z.boolean() }).strict(),
+    output: S11LibraryItem,
+  }),
+  'tasks.connectors.update': route({
+    path: '/api/tasks/connectors.update', method: 'POST', auth: 'owner', killSensitive: true,
+    errors: ['bad_request', 'forbidden', 'conflict', 'kill_switch_on', 'unavailable'],
+    summary: 'Update owner connector metadata without credentials (L2 + explicit confirmation).',
+    input: z.object({ id: Uuid, name: z.string().min(1).max(80).optional(), endpoint: z.string().url().max(300).optional(), transport: S11ConnectorTransport.optional(), confirmed: z.boolean() }).strict(),
+    output: S11LibraryItem,
+  }),
+  'tasks.connectors.permissions': route({
+    path: '/api/tasks/connectors.permissions', method: 'POST', auth: 'owner', killSensitive: true,
+    errors: ['bad_request', 'forbidden', 'conflict', 'kill_switch_on', 'unavailable'],
+    summary: 'Update owner connector permission allow-list (L2 + explicit confirmation).',
+    input: z.object({ id: Uuid, permissions: z.array(S11ConnectorPermission), confirmed: z.boolean() }).strict(),
+    output: S11LibraryItem,
+  }),
+  'tasks.connectors.remove': route({
+    path: '/api/tasks/connectors.remove', method: 'POST', auth: 'owner', killSensitive: true,
+    errors: ['bad_request', 'forbidden', 'conflict', 'kill_switch_on', 'unavailable'],
+    summary: 'Remove owner connector metadata entry (L2 + explicit confirmation).',
+    input: z.object({ id: Uuid, confirmed: z.boolean() }).strict(),
+    output: z.object({ id: Uuid, removed: z.literal(true) }).strict(),
+  }),
+  'tasks.api-keys.list': route({
+    path: '/api/tasks/api-keys.list', method: 'POST', auth: 'owner', killSensitive: false,
+    errors: ['bad_request', 'forbidden', 'unavailable'],
+    summary: 'List owner API credential metadata references only (never ciphertext or key material).',
+    input: Empty,
+    output: z.object({ items: z.array(S11VaultRecord), actionsBlocked: z.boolean() }).strict(),
+  }),
+  'tasks.api-keys.revoke': route({
+    path: '/api/tasks/api-keys.revoke', method: 'POST', auth: 'owner', killSensitive: true,
+    errors: ['bad_request', 'forbidden', 'conflict', 'kill_switch_on', 'unavailable'],
+    summary: 'Revoke a stored owner API credential reference (L2 + explicit confirmation).',
+    input: z.object({ id: Uuid, confirmed: z.boolean() }).strict(),
+    output: S11VaultRecord,
   }),
 } as const satisfies Record<string, Route>;
 

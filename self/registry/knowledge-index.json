@@ -229,9 +229,9 @@
   },
   "features.core-workspace.memory": {
     "status": "broken",
-    "what_it_is": "Owner-only Memory workspace with an 11-region pastel brain graph, list-first fallback, normal T1 entries and count-only private T2 entries. It uses the existing packages.memory policy, classifier and secret detector.",
-    "can_do": "- Keep normal memory entries in the normal response and show private entries only as a generic `Private item` with a `private` badge.\n- Render the pastel brain as an 11-path Canvas 2D graph, with configuration-driven regions, a two-slot reserve, a 300-node cap, search, region filters, zoom/pan, virtualized list mode and selected-node linked-item sheet.\n- Map normal memory, notes, projects, tasks and self-registry units into typed nodes; never copy self-registry content into the memory table.\n- Keep private entries out of node models and linked-item projections; only a lock and aggregate count are shown.\n- Reject raw passwords, OTPs, identity numbers, payment secrets and API credentials before persistence.\n- Route every handler action through the registered power adapter; a missing power gate fails closed.",
-    "limits": "- The Memory graph UI is built, but the feature is not yet production-ready. LEAD has not mounted the handlers, S22 power seeds are not accepted, migration 0070 is still only a proposal, and the live `entity_links` API CR is pending.\n- S19 Vault encryption is not present. Private plaintext stays owner-scoped and masked; no model call, embedding, preview or normal-list projection is allowed.\n- Decision 014 and Decision 015 are policy references, not registry unit IDs. S22 registered powers are a pending change request, not a registry link."
+    "what_it_is": "S09 Memory workspace draft. It separates ordinary T1 entries from private T2 entries and includes a region-based Memory Graph overview sourced from visible workspace data and the generated JARVIS registry.",
+    "can_do": "- Keep normal memory entries in the normal response and show private entries only as a generic `Private item` with a `private` badge.\n- Reject raw passwords, OTPs, identity numbers, payment secrets and API credentials before persistence.\n- Route every handler action through the registered power adapter; a missing power gate fails closed.\n- Show Memory Graph regions for owner-added skills, JARVIS registry features, memories, notes, files and projects.\n- Count Skills only from the owner-scoped `library_items` input with `kind=skill`; registry features such as `features.customize.skills` belong to `Jarvis khud`.\n- Support 0.3 zoom steps, pointer drag-pan, two-pointer pinch, double-tap/double-click zoom and region-focus zoom; reveal region nodes only when the region has data and zoom is at least 1.4.",
+    "limits": "- This is not a built or production-ready feature. LEAD has not mounted the handlers, S22 power seeds are not accepted, and migration 0070 is still only a proposal.\n- S19 Vault encryption is not present. Private plaintext stays owner-scoped and masked; no model call, embedding, preview or normal-list projection is allowed.\n- Decision 014 and Decision 015 are policy references, not registry unit IDs. S22 registered powers are a pending change request, not a registry link.\n- The current shell does not pass an owner-scoped `library_items` result into the graph; Skills therefore correctly shows `0` / `abhi khaali` until a trusted caller supplies those rows. No new API contract is introduced by this graph patch.\n- This is a region overview, not a `memory_links` database traversal; the `memory.graph` link store remains planned."
   },
   "features.core-workspace.notes-files": {
     "status": "broken",
@@ -276,10 +276,10 @@
     "limits": "- Nothing is built yet. Everything above is planned."
   },
   "features.customize.connectors": {
-    "status": "planned",
-    "what_it_is": "Connectors & Integrations screen",
-    "can_do": "- (planned) Connectors & Integrations screen",
-    "limits": "- Nothing is built yet. Everything above is planned."
+    "status": "built",
+    "what_it_is": "Connector framework and UI for describing external services and configuring metadata safely. It is not an OAuth/provider integration runtime.",
+    "can_do": "- Expose edit, permission-review and remove controls for saved endpoint metadata.\n- List, add, update, set permissions for, and remove connector registry metadata.\n- Display status and configured transport metadata for MCP/API adapters.\n- Display provider placeholders for Google Calendar/Tasks, habit tracker, notes, Gmail, Drive, GitHub, Notion, WhatsApp, YouTube, Instagram and Spotify.\n- Keep credentials out of browser-visible data and expose only safe status/fingerprint metadata.",
+    "limits": "- No actual provider OAuth, API requests, message sending, calendar writes, media control, or third-party actions are implemented.\n- No provider repository URLs or external library licences are assumed; those details remain UNVERIFIED until Amit supplies/approves them.\n- Google Calendar/Tasks, habit tracker and notes-app entries are design placeholders only."
   },
   "features.customize.model-providers": {
     "status": "planned",
@@ -288,10 +288,10 @@
     "limits": "- Nothing is built yet. Everything above is planned."
   },
   "features.customize.plugins": {
-    "status": "planned",
-    "what_it_is": "Plugins screen",
-    "can_do": "- (planned) Plugins screen",
-    "limits": "- Nothing is built yet. Everything above is planned."
+    "status": "built",
+    "what_it_is": "Plugin catalogue and owner-managed plugin metadata. This unit can describe plugin adapters but does not load executable third-party code.",
+    "can_do": "- Let the owner enable/disable metadata and remove saved references with explicit confirmation.\n- Show curated plugin/MCP references with explicit planned status and UNVERIFIED licence state.\n- Save curated reference metadata, mark a saved plugin enabled/disabled, and remove owner-scoped metadata after S22 approval.\n- Show adapter capability and connection state as metadata only.",
+    "limits": "- Cannot execute a plugin, start a process, make outbound API calls, or install external code.\n- Cannot enable external actions while the kill switch is ON or unreadable."
   },
   "features.customize.preferences": {
     "status": "planned",
@@ -300,10 +300,10 @@
     "limits": "- Nothing is built yet. Everything above is planned."
   },
   "features.customize.skills": {
-    "status": "planned",
-    "what_it_is": "Skills screen",
-    "can_do": "- (planned) Skills screen",
-    "limits": "- Nothing is built yet. Everything above is planned."
+    "status": "built",
+    "what_it_is": "Skills catalogue and owner-managed metadata screen. This unit stores skill descriptors only; it does not execute prompts or invoke a model.",
+    "can_do": "- Provide inline edit and owner-confirmed removal controls for saved skill descriptors.\n- List curated skill references with clearly marked planned/UNVERIFIED status.\n- Create, edit and remove owner-scoped skill metadata after S22 power approval.\n- Validate skill identifiers and metadata without storing private text or prompt bodies.",
+    "limits": "- Cannot run skills, read private prompts, call a model, download third-party code, or install packages.\n- Does not claim any third-party licence unless verified in the Team Pack; current external licence status is UNVERIFIED."
   },
   "features.customize.themes-skins": {
     "status": "planned",
@@ -312,10 +312,10 @@
     "limits": "- Nothing is built yet. Everything above is planned."
   },
   "features.customize.url-discover": {
-    "status": "planned",
-    "what_it_is": "URL Discover",
-    "can_do": "- (planned) URL Discover",
-    "limits": "- Nothing is built yet. Everything above is planned."
+    "status": "built",
+    "what_it_is": "URL Discover safely parses a user-supplied URL and suggests only local provider-catalogue matches.",
+    "can_do": "- Normalize HTTP/HTTPS URLs, extract host/origin and match known provider labels.\n- Reject unsafe schemes, embedded credentials, localhost/private-network hostnames and malformed URLs.\n- Show a preview without making any network request.",
+    "limits": "- Cannot fetch the URL, scrape pages, follow redirects, probe endpoints or infer OAuth scopes.\n- Cannot create a connector or send the URL to a model."
   },
   "features.devices.app-launcher": {
     "status": "planned",
@@ -450,10 +450,10 @@
     "limits": "- Does not edit or redesign Sidebar.tsx; existing brand, device pill, profile and spacing remain shell-owned.\n- Does not create destinations; disabled destinations remain disabled until LEAD registers their routes."
   },
   "features.system.api-management": {
-    "status": "planned",
-    "what_it_is": "API keys",
-    "can_do": "- (planned) API keys",
-    "limits": "- Nothing is built yet. Everything above is planned."
+    "status": "built",
+    "what_it_is": "API Management screen for safe credential inventory metadata. Raw API keys are never entered, displayed, returned or logged by this UI.",
+    "can_do": "- List provider/label/status/fingerprint/created/expiry metadata for vault entries.\n- Revoke a credential reference after S22 approval and explicit confirmation.\n- Document server-side encryption and rotation requirements for future credential storage.",
+    "limits": "- Cannot accept or return raw API keys, OAuth access/refresh tokens, passwords, or ciphertext to the browser.\n- Cannot create provider credentials or perform OAuth in this bundle.\n- Cannot read provider private data or call a model."
   },
   "features.system.automation-logs": {
     "status": "planned",

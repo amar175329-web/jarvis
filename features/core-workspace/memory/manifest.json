@@ -6,12 +6,10 @@
   "owner_squad": "S09",
   "phase": 1,
   "status": "broken",
-  "does": "Canvas-based pastel brain graph and list-first owner-only Memory workspace; private entries remain count-only.",
+  "does": "Owner-only Memory workspace: normal and private memory are separate; private rows are metadata-only in UI.",
   "uses": [
     "packages.memory",
-    "features.core-workspace.task-manager",
-    "features.core-workspace.notes-files",
-    "features.core-workspace.projects"
+    "features.core-workspace.task-manager"
   ],
   "knows": [
     "memory.rules",

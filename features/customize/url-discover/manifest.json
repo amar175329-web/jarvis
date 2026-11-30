@@ -5,10 +5,12 @@
   "group": "customize",
   "owner_squad": "S11",
   "phase": 2,
-  "status": "planned",
-  "does": "URL Discover",
-  "uses": [],
+  "status": "built",
+  "does": "Safe URL parsing and connector-candidate preview without fetching the supplied URL",
+  "uses": [
+    "features.customize.connectors"
+  ],
   "knows": [],
   "autonomy_default": "L0",
-  "version": "0.0.1"
+  "version": "0.1.0"
 }

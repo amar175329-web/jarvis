@@ -1358,6 +1358,253 @@
       ],
       "request": "TasksApprovalsRevokeRequest",
       "response": "TasksApprovalsRevokeResponse"
+    },
+    {
+      "name": "tasks.skills.list",
+      "path": "/api/tasks/skills.list",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "List owner skill metadata entries and built-in safe catalog.",
+      "killSensitive": false,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "unavailable"
+      ],
+      "request": "TasksSkillsListRequest",
+      "response": "TasksSkillsListResponse"
+    },
+    {
+      "name": "tasks.skills.add",
+      "path": "/api/tasks/skills.add",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "Register owner skill metadata entry (L2 + explicit confirmation).",
+      "killSensitive": true,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "conflict",
+        "kill_switch_on",
+        "unavailable"
+      ],
+      "request": "TasksSkillsAddRequest",
+      "response": "TasksSkillsAddResponse"
+    },
+    {
+      "name": "tasks.skills.update",
+      "path": "/api/tasks/skills.update",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "Update owner skill metadata entry (L2 + explicit confirmation).",
+      "killSensitive": true,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "conflict",
+        "kill_switch_on",
+        "unavailable"
+      ],
+      "request": "TasksSkillsUpdateRequest",
+      "response": "TasksSkillsUpdateResponse"
+    },
+    {
+      "name": "tasks.skills.remove",
+      "path": "/api/tasks/skills.remove",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "Remove owner skill metadata entry (L2 + explicit confirmation).",
+      "killSensitive": true,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "conflict",
+        "kill_switch_on",
+        "unavailable"
+      ],
+      "request": "TasksSkillsRemoveRequest",
+      "response": "TasksSkillsRemoveResponse"
+    },
+    {
+      "name": "tasks.plugins.list",
+      "path": "/api/tasks/plugins.list",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "List owner plugin metadata entries and built-in catalog.",
+      "killSensitive": false,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "unavailable"
+      ],
+      "request": "TasksPluginsListRequest",
+      "response": "TasksPluginsListResponse"
+    },
+    {
+      "name": "tasks.plugins.add",
+      "path": "/api/tasks/plugins.add",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "Register owner plugin metadata entry (L2 + explicit confirmation).",
+      "killSensitive": true,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "conflict",
+        "kill_switch_on",
+        "unavailable"
+      ],
+      "request": "TasksPluginsAddRequest",
+      "response": "TasksPluginsAddResponse"
+    },
+    {
+      "name": "tasks.plugins.enable",
+      "path": "/api/tasks/plugins.enable",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "Toggle enabled flag on an owner plugin metadata entry (L2 + explicit confirmation).",
+      "killSensitive": true,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "conflict",
+        "kill_switch_on",
+        "unavailable"
+      ],
+      "request": "TasksPluginsEnableRequest",
+      "response": "TasksPluginsEnableResponse"
+    },
+    {
+      "name": "tasks.plugins.remove",
+      "path": "/api/tasks/plugins.remove",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "Remove owner plugin metadata entry (L2 + explicit confirmation).",
+      "killSensitive": true,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "conflict",
+        "kill_switch_on",
+        "unavailable"
+      ],
+      "request": "TasksPluginsRemoveRequest",
+      "response": "TasksPluginsRemoveResponse"
+    },
+    {
+      "name": "tasks.connectors.list",
+      "path": "/api/tasks/connectors.list",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "List owner connector metadata entries and safe provider descriptors.",
+      "killSensitive": false,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "unavailable"
+      ],
+      "request": "TasksConnectorsListRequest",
+      "response": "TasksConnectorsListResponse"
+    },
+    {
+      "name": "tasks.connectors.add",
+      "path": "/api/tasks/connectors.add",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "Save owner MCP/REST connector metadata without credentials (L2 + explicit confirmation).",
+      "killSensitive": true,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "conflict",
+        "kill_switch_on",
+        "unavailable"
+      ],
+      "request": "TasksConnectorsAddRequest",
+      "response": "TasksConnectorsAddResponse"
+    },
+    {
+      "name": "tasks.connectors.update",
+      "path": "/api/tasks/connectors.update",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "Update owner connector metadata without credentials (L2 + explicit confirmation).",
+      "killSensitive": true,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "conflict",
+        "kill_switch_on",
+        "unavailable"
+      ],
+      "request": "TasksConnectorsUpdateRequest",
+      "response": "TasksConnectorsUpdateResponse"
+    },
+    {
+      "name": "tasks.connectors.permissions",
+      "path": "/api/tasks/connectors.permissions",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "Update owner connector permission allow-list (L2 + explicit confirmation).",
+      "killSensitive": true,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "conflict",
+        "kill_switch_on",
+        "unavailable"
+      ],
+      "request": "TasksConnectorsPermissionsRequest",
+      "response": "TasksConnectorsPermissionsResponse"
+    },
+    {
+      "name": "tasks.connectors.remove",
+      "path": "/api/tasks/connectors.remove",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "Remove owner connector metadata entry (L2 + explicit confirmation).",
+      "killSensitive": true,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "conflict",
+        "kill_switch_on",
+        "unavailable"
+      ],
+      "request": "TasksConnectorsRemoveRequest",
+      "response": "TasksConnectorsRemoveResponse"
+    },
+    {
+      "name": "tasks.api-keys.list",
+      "path": "/api/tasks/api-keys.list",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "List owner API credential metadata references only (never ciphertext or key material).",
+      "killSensitive": false,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "unavailable"
+      ],
+      "request": "TasksApiKeysListRequest",
+      "response": "TasksApiKeysListResponse"
+    },
+    {
+      "name": "tasks.api-keys.revoke",
+      "path": "/api/tasks/api-keys.revoke",
+      "method": "POST",
+      "auth": "owner",
+      "summary": "Revoke a stored owner API credential reference (L2 + explicit confirmation).",
+      "killSensitive": true,
+      "errors": [
+        "bad_request",
+        "forbidden",
+        "conflict",
+        "kill_switch_on",
+        "unavailable"
+      ],
+      "request": "TasksApiKeysRevokeRequest",
+      "response": "TasksApiKeysRevokeResponse"
     }
   ],
   "definitions": {
@@ -5567,6 +5814,173 @@
       ],
       "additionalProperties": false
     },
+    "TasksApiKeysListRequest": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "TasksApiKeysListResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/Device/properties/id"
+              },
+              "provider": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "fingerprint": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "revoked",
+                  "expired"
+                ]
+              },
+              "created_at": {
+                "$ref": "#/definitions/Device/properties/paired_at"
+              },
+              "expires_at": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/Device/properties/paired_at"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "revoked_at": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/Device/properties/paired_at"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "provider",
+              "label",
+              "fingerprint",
+              "status",
+              "created_at",
+              "expires_at",
+              "revoked_at"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "actionsBlocked": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "items",
+        "actionsBlocked"
+      ],
+      "additionalProperties": false
+    },
+    "TasksApiKeysRevokeRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "TasksApiKeysRevokeResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "fingerprint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "revoked",
+            "expired"
+          ]
+        },
+        "created_at": {
+          "$ref": "#/definitions/Device/properties/paired_at"
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Device/properties/paired_at"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revoked_at": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Device/properties/paired_at"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "provider",
+        "label",
+        "fingerprint",
+        "status",
+        "created_at",
+        "expires_at",
+        "revoked_at"
+      ],
+      "additionalProperties": false
+    },
     "TasksApprovalsListRequest": {
       "type": "object",
       "properties": {
@@ -6378,6 +6792,494 @@
       ],
       "additionalProperties": false
     },
+    "TasksConnectorsAddRequest": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "transport": {
+          "type": "string",
+          "enum": [
+            "rest",
+            "mcp-streamable-http",
+            "mcp-sse"
+          ]
+        },
+        "endpoint": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 300
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "read",
+              "write",
+              "send",
+              "delete"
+            ]
+          }
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "provider",
+        "transport",
+        "endpoint",
+        "permissions",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "TasksConnectorsAddResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "skill",
+            "plugin",
+            "connector"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "installed_at": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Device/properties/paired_at"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "name",
+        "kind",
+        "enabled",
+        "installed_at",
+        "provider",
+        "status",
+        "config"
+      ],
+      "additionalProperties": false
+    },
+    "TasksConnectorsListRequest": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "TasksConnectorsListResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/Device/properties/id"
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "skill",
+                  "plugin",
+                  "connector"
+                ]
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "installed_at": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/Device/properties/paired_at"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "provider": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "summary": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "config": {
+                "type": "object",
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "name",
+              "kind",
+              "enabled",
+              "installed_at",
+              "provider",
+              "status",
+              "config"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "actionsBlocked": {
+          "type": "boolean"
+        },
+        "killSwitch": {
+          "type": "string",
+          "enum": [
+            "off",
+            "on",
+            "unreadable"
+          ]
+        },
+        "providers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "required": [
+        "items",
+        "actionsBlocked",
+        "killSwitch",
+        "providers"
+      ],
+      "additionalProperties": false
+    },
+    "TasksConnectorsPermissionsRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "read",
+              "write",
+              "send",
+              "delete"
+            ]
+          }
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "permissions",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "TasksConnectorsPermissionsResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "skill",
+            "plugin",
+            "connector"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "installed_at": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Device/properties/paired_at"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "name",
+        "kind",
+        "enabled",
+        "installed_at",
+        "provider",
+        "status",
+        "config"
+      ],
+      "additionalProperties": false
+    },
+    "TasksConnectorsRemoveRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "TasksConnectorsRemoveResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "removed": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "id",
+        "removed"
+      ],
+      "additionalProperties": false
+    },
+    "TasksConnectorsUpdateRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "endpoint": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 300
+        },
+        "transport": {
+          "type": "string",
+          "enum": [
+            "rest",
+            "mcp-streamable-http",
+            "mcp-sse"
+          ]
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "TasksConnectorsUpdateResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "skill",
+            "plugin",
+            "connector"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "installed_at": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Device/properties/paired_at"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "name",
+        "kind",
+        "enabled",
+        "installed_at",
+        "provider",
+        "status",
+        "config"
+      ],
+      "additionalProperties": false
+    },
     "TasksHistoryMessagesListRequest": {
       "type": "object",
       "properties": {
@@ -6645,6 +7547,349 @@
         "activity",
         "truncated",
         "generated_at"
+      ],
+      "additionalProperties": false
+    },
+    "TasksPluginsAddRequest": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "reference_url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 300
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "reference_url",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "TasksPluginsAddResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "skill",
+            "plugin",
+            "connector"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "installed_at": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Device/properties/paired_at"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "name",
+        "kind",
+        "enabled",
+        "installed_at",
+        "provider",
+        "status",
+        "config"
+      ],
+      "additionalProperties": false
+    },
+    "TasksPluginsEnableRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "enabled",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "TasksPluginsEnableResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "skill",
+            "plugin",
+            "connector"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "installed_at": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Device/properties/paired_at"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "name",
+        "kind",
+        "enabled",
+        "installed_at",
+        "provider",
+        "status",
+        "config"
+      ],
+      "additionalProperties": false
+    },
+    "TasksPluginsListRequest": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "TasksPluginsListResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/Device/properties/id"
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "skill",
+                  "plugin",
+                  "connector"
+                ]
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "installed_at": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/Device/properties/paired_at"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "provider": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "summary": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "config": {
+                "type": "object",
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "name",
+              "kind",
+              "enabled",
+              "installed_at",
+              "provider",
+              "status",
+              "config"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "actionsBlocked": {
+          "type": "boolean"
+        },
+        "killSwitch": {
+          "type": "string",
+          "enum": [
+            "off",
+            "on",
+            "unreadable"
+          ]
+        },
+        "catalog": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "required": [
+        "items",
+        "actionsBlocked",
+        "killSwitch",
+        "catalog"
+      ],
+      "additionalProperties": false
+    },
+    "TasksPluginsRemoveRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "TasksPluginsRemoveResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "removed": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "id",
+        "removed"
       ],
       "additionalProperties": false
     },
@@ -7183,6 +8428,361 @@
       "required": [
         "kill",
         "controls_enabled"
+      ],
+      "additionalProperties": false
+    },
+    "TasksSkillsAddRequest": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "summary",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "TasksSkillsAddResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "skill",
+            "plugin",
+            "connector"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "installed_at": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Device/properties/paired_at"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "name",
+        "kind",
+        "enabled",
+        "installed_at",
+        "provider",
+        "status",
+        "config"
+      ],
+      "additionalProperties": false
+    },
+    "TasksSkillsListRequest": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "TasksSkillsListResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/Device/properties/id"
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "skill",
+                  "plugin",
+                  "connector"
+                ]
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "installed_at": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/Device/properties/paired_at"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "provider": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "summary": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "config": {
+                "type": "object",
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "name",
+              "kind",
+              "enabled",
+              "installed_at",
+              "provider",
+              "status",
+              "config"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "actionsBlocked": {
+          "type": "boolean"
+        },
+        "killSwitch": {
+          "type": "string",
+          "enum": [
+            "off",
+            "on",
+            "unreadable"
+          ]
+        },
+        "catalog": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "required": [
+        "items",
+        "actionsBlocked",
+        "killSwitch",
+        "catalog"
+      ],
+      "additionalProperties": false
+    },
+    "TasksSkillsRemoveRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "TasksSkillsRemoveResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "removed": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "id",
+        "removed"
+      ],
+      "additionalProperties": false
+    },
+    "TasksSkillsUpdateRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "confirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "name",
+        "summary",
+        "confirmed"
+      ],
+      "additionalProperties": false
+    },
+    "TasksSkillsUpdateResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/Device/properties/id"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "skill",
+            "plugin",
+            "connector"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "installed_at": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Device/properties/paired_at"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "name",
+        "kind",
+        "enabled",
+        "installed_at",
+        "provider",
+        "status",
+        "config"
       ],
       "additionalProperties": false
     },

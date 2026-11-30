@@ -501,7 +501,7 @@
     "owner_squad": "S09",
     "phase": 1,
     "status": "broken",
-    "does": "Canvas-based pastel brain graph and list-first owner-only Memory workspace; private entries remain count-only.",
+    "does": "Owner-only Memory workspace: normal and private memory are separate; private rows are metadata-only in UI.",
     "autonomy_default": "L0",
     "version": "0.3.0",
     "path": "features/core-workspace/memory"
@@ -604,10 +604,10 @@
     "group": "customize",
     "owner_squad": "S11",
     "phase": 2,
-    "status": "planned",
-    "does": "Connectors & Integrations screen",
+    "status": "built",
+    "does": "Owner-scoped connector registry, MCP/API configuration metadata, permissions and status UI",
     "autonomy_default": "L0",
-    "version": "0.0.1",
+    "version": "0.1.0",
     "path": "features/customize/connectors"
   },
   {
@@ -630,10 +630,10 @@
     "group": "customize",
     "owner_squad": "S11",
     "phase": 2,
-    "status": "planned",
-    "does": "Plugins screen",
+    "status": "built",
+    "does": "Owner-managed plugin metadata and adapter status without executing external actions",
     "autonomy_default": "L0",
-    "version": "0.0.1",
+    "version": "0.1.0",
     "path": "features/customize/plugins"
   },
   {
@@ -656,10 +656,10 @@
     "group": "customize",
     "owner_squad": "S11",
     "phase": 2,
-    "status": "planned",
-    "does": "Skills screen",
+    "status": "built",
+    "does": "Owner-managed skill metadata and safe skill catalogue; no model execution",
     "autonomy_default": "L0",
-    "version": "0.0.1",
+    "version": "0.1.0",
     "path": "features/customize/skills"
   },
   {
@@ -682,10 +682,10 @@
     "group": "customize",
     "owner_squad": "S11",
     "phase": 2,
-    "status": "planned",
-    "does": "URL Discover",
+    "status": "built",
+    "does": "Safe URL parsing and connector-candidate preview without fetching the supplied URL",
     "autonomy_default": "L0",
-    "version": "0.0.1",
+    "version": "0.1.0",
     "path": "features/customize/url-discover"
   },
   {
@@ -981,10 +981,10 @@
     "group": "system",
     "owner_squad": "S11",
     "phase": 2,
-    "status": "planned",
-    "does": "API keys",
+    "status": "built",
+    "does": "API credential vault metadata, server-side encryption proposal and revocation UI",
     "autonomy_default": "L0",
-    "version": "0.0.1",
+    "version": "0.1.0",
     "path": "features/system/api-management"
   },
   {

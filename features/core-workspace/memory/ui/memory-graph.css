@@ -1,0 +1,32 @@
+.mgraph-card{padding:16px;margin:0 0 15px;min-width:0;overflow:hidden}
+.mgraph-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.mgraph-heading p{margin:5px 0 0;font-size:11px;color:var(--muted,#7180a1)}
+.mgraph-controls{display:flex;align-items:center;gap:6px}
+.mgraph-controls button{min-width:34px;height:34px;border:1px solid var(--line,#e4ebfa);border-radius:10px;background:#fff;color:var(--ink,#18356b);font-weight:800;cursor:pointer}
+.mgraph-controls button:last-child{padding:0 10px;font-size:10px}
+.mgraph-controls button:disabled{opacity:.45;cursor:not-allowed}
+.mgraph-controls output{min-width:42px;text-align:center;font-size:10px;font-variant-numeric:tabular-nums;color:var(--muted,#7180a1)}
+.mgraph-canvas{position:relative;width:100%;height:410px;overflow:hidden;border:1px solid var(--line,#e4ebfa);border-radius:16px;background:radial-gradient(circle at 50% 48%,#f8fbff 0,#f1f6ff 72%,#eef3fc 100%);touch-action:none;cursor:grab;user-select:none;overscroll-behavior:contain}
+.mgraph-canvas:active{cursor:grabbing}
+.mgraph-world{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.mgraph-links{position:absolute;inset:0;pointer-events:none}
+.mgraph-links svg{width:100%;height:100%;overflow:visible}
+.mgraph-links path{fill:none;stroke:#c4d6f4;stroke-width:.45;stroke-dasharray:1.2 1.5;vector-effect:non-scaling-stroke}
+.mgraph-region{position:absolute;display:flex;flex-direction:column;align-items:center;gap:7px;transform:translate(-50%,-50%);z-index:1;width:min(150px,34%);max-width:150px}
+.mgraph-bubble{width:100%;min-height:76px;border:1px solid #d8e5f9;border-radius:18px;background:rgba(255,255,255,.94);box-shadow:0 8px 22px #34598715;padding:10px 8px;color:var(--ink,#18356b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.mgraph-bubble:focus-visible{outline:3px solid #83b7ff;outline-offset:2px}
+.mgraph-region.is-focused .mgraph-bubble{border-color:#6da9f6;box-shadow:0 0 0 3px #7fb7ff28,0 10px 24px #34598720}
+.mgraph-bubble-label{font-size:11px;font-weight:800;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.mgraph-count{font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+.mgraph-bubble small{font-size:9px;color:var(--muted,#7180a1);text-transform:lowercase}
+.mgraph-region--skills .mgraph-bubble{background:#f7f4ff;border-color:#ded5fb}
+.mgraph-region--jarvis .mgraph-bubble{background:#f0f7ff;border-color:#d2e5ff}
+.mgraph-region--memories .mgraph-bubble{background:#f0fbf8;border-color:#cceee3}
+.mgraph-region--notes .mgraph-bubble{background:#fff9ef;border-color:#f5e4c5}
+.mgraph-region--files .mgraph-bubble{background:#f3f9ff;border-color:#d4e6f9}
+.mgraph-region--projects .mgraph-bubble{background:#fff4f6;border-color:#f5d7df}
+.mgraph-nodes{list-style:none;margin:0;padding:7px 9px;width:100%;max-height:112px;overflow:auto;border:1px solid #dce8f8;border-radius:12px;background:#fff;box-shadow:0 6px 16px #274d8512;display:grid;gap:5px}
+.mgraph-nodes li{font-size:9px;line-height:1.3;color:#526789;overflow-wrap:anywhere;border-bottom:1px solid #eef2f8;padding-bottom:4px}
+.mgraph-nodes li:last-child{border-bottom:0;padding-bottom:0}
+.mgraph-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;color:var(--muted,#7180a1);font-size:9px;flex-wrap:wrap}
+@media(max-width:650px){.mgraph-card{padding:12px}.mgraph-heading{align-items:flex-start}.mgraph-controls{width:100%;justify-content:flex-end}.mgraph-canvas{height:390px}.mgraph-region{width:min(120px,35%)}.mgraph-bubble{min-height:68px;padding:8px 5px}.mgraph-bubble-label{font-size:10px}.mgraph-count{font-size:18px}.mgraph-footer{font-size:8px}}

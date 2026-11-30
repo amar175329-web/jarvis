@@ -12,6 +12,7 @@ const PAGE_META: Record<Page, { title: string; subtitle: string; searchPlacehold
   insights: { title: 'Insights', subtitle: 'Aapke tasks aur progress ka saaf summary.', searchPlaceholder: 'Search anything...' },
   boards: { title: 'Boards', subtitle: 'Tasks ko columns mein organize karo.', searchPlaceholder: 'Search anything...' },
   history: { title: 'History', subtitle: 'Purani baatein aur activity timeline.', searchPlaceholder: 'Search history...' },
+  customize: { title: 'Customize', subtitle: 'Skills, plugins, connectors, URL check aur API keys.', searchPlaceholder: 'Search customize...' },
   more: { title: 'More', subtitle: 'Everything Jarvis can do, organized in one place.', searchPlaceholder: 'Search features...' },
 };
 

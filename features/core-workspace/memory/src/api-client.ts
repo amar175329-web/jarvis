@@ -19,8 +19,6 @@ export type WorkspaceFile = {
   project_id: string | null; created_at: string; updated_at: string;
 };
 export type Sections<T> = { normal: T[]; private: PrivatePlaceholder[]; counts: { normal: number; private: number } };
-export type MemoryListPage = Sections<MemoryItem> & { total: number };
-export type MemoryStats = { memories: number; private_count: number; files: number; notes: number; projects: number; with_vector?: number; pending_embeddings?: number; table_mb?: number; db_mb?: number | null };
 
 async function request<T>(path: string, body: Record<string, unknown> = {}): Promise<T> {
   const response = await fetch(path, {
@@ -38,8 +36,7 @@ async function request<T>(path: string, body: Record<string, unknown> = {}): Pro
 }
 
 export const memoryApi = {
-  list: (limit = 50, offset = 0) => request<MemoryListPage>(`/api/memory/memory.list?limit=${Math.max(1, Math.min(100, Math.floor(limit)))}&offset=${Math.max(0, Math.floor(offset))}`),
-  stats: () => request<MemoryStats>('/api/memory/memory.stats'),
+  list: () => request<Sections<MemoryItem>>('/api/memory/memory.list'),
   remember: (body: Record<string, unknown>) => request<{ saved: boolean; deduped: boolean; item: MemoryItem | PrivatePlaceholder }>('/api/memory/memory.remember', body),
   forget: (id: string, confirmed: boolean) => request<{ deleted: number }>('/api/memory/memory.forget', { id, confirmed }),
 };

@@ -1,0 +1,10 @@
+# Amit ka agla kaam — D3 Bundle 1
+
+1. **Bundle review:** `REPORT.md`, `CHANGE_REQUEST_LEAD_API.md`, `CHANGE_REQUEST_S22_POWERS.md` aur registry/shell CR review karke LEAD ko acceptance dein. Patch ko P31 + merged-9 par hi apply karein.
+2. **Provider source links:** WhatsApp, YouTube, Instagram, Spotify, Gmail/Email, Google Drive, GitHub aur Notion ke official/approved API docs, OAuth app repo ya Amit-approved adapter repository links share karein. Unverified GitHub links ko production source mat maanein.
+3. **Placeholder decisions:** Google Calendar, Google Tasks, habit tracker aur notes app ke exact official repo/provider links ya provider choice share karein. Abhi ye sirf placeholder cards hain.
+4. **S22 power approval:** CR ke power IDs ko default/current L0, max L2, `needs_confirm=true` ke saath S22-approved path se register karein. Kisi bhi remote read/write/send/delete/publish/playback action ko alag L2 + explicit confirmation ke bina enable na karein.
+5. **LEAD integration:** LEAD existing `api/tasks/index.ts` dispatcher mein dono `handle(action, request, context)` modules mount kare; existing Customize shell mein paanch pages mount kare; generated registry ko separate approved registration change se refresh kare. Naya `api/` file ya `vercel.json` rewrite mat banayein.
+6. **Credential design decision:** DB/LEAD se 0090 proposal review karayein aur server-only encryption ke liye approved KMS/key-management owner choose karein. Actual OAuth/key entry tab tak enable na karein jab tak encryption, rotation, revoke aur RLS tests accept na hon.
+7. **Integration acceptance:** Node `>=22.18` par full app build, `npm run check` after approved registry refresh, owner-isolation/API/power/audit/kill-switch read tests, migration/RLS tests aur actual browser 390px overflow test run karayein. Test mein real kill switch ko kabhi toggle na karein.
+8. **Provider rollout:** Har provider ko separately review karein; permissions minimal rakhein, data-read aur external side-effect powers alag karein, aur account connection ko tab tak “not connected” dikhayein jab tak OAuth/token verification real backend se confirm na ho.

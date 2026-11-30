@@ -5,10 +5,10 @@
   "group": "customize",
   "owner_squad": "S11",
   "phase": 2,
-  "status": "planned",
-  "does": "Skills screen",
+  "status": "built",
+  "does": "Owner-managed skill metadata and safe skill catalogue; no model execution",
   "uses": [],
   "knows": [],
   "autonomy_default": "L0",
-  "version": "0.0.1"
+  "version": "0.1.0"
 }

@@ -20,6 +20,8 @@ import { handle as handleD4Approvals } from '../../command-center/approvals/src/
 import { handle as handleS09Memory, actions as S09_MEMORY_ACTIONS } from '../../features/core-workspace/memory/src/handler.mjs';
 import { handle as handleS09NotesFiles, actions as S09_NOTES_FILES_ACTIONS } from '../../features/core-workspace/notes-files/src/handler.mjs';
 import { handle as handleS09Projects, actions as S09_PROJECTS_ACTIONS } from '../../features/core-workspace/projects/src/handler.mjs';
+import { handle as handleS11Customize } from '../../features/customize/connectors/src/handler.ts';
+import { handle as handleS11ApiKeys } from '../../features/system/api-management/src/handler.ts';
 
 const TIME_ZONE = 'Asia/Kolkata';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -571,6 +573,13 @@ async function dispatch(request: Request, options: Options = {}) {
   }
   if (action.startsWith('boards.')) {
     return handleS10Boards(action, request, options);
+  }
+  // S11 mount (CR-D3-B1-LEAD-API): before bodyJson() and shared owner resolution; handlers perform POST check and readOwnerSession.
+  if (action.startsWith('skills.') || action.startsWith('plugins.') || action.startsWith('connectors.')) {
+    return handleS11Customize(action, request, { env: options.env ?? process.env, fetch: options.fetch ?? fetch });
+  }
+  if (action.startsWith('api-keys.')) {
+    return handleS11ApiKeys(action, request, { env: options.env ?? process.env, fetch: options.fetch ?? fetch });
   }
   if (request.method !== 'POST') return fail(400, 'bad_request', 'POST required hai.');
   const c = config(options);

@@ -9,6 +9,8 @@
       "command-center.approvals",
       "features.core-workspace.activity-logs",
       "features.core-workspace.history",
+      "features.customize.connectors",
+      "features.system.api-management",
       "features.system.safety-center"
     ]
   },
@@ -287,9 +289,7 @@
   "features.core-workspace.memory": {
     "uses": [
       "packages.memory",
-      "features.core-workspace.task-manager",
-      "features.core-workspace.notes-files",
-      "features.core-workspace.projects"
+      "features.core-workspace.task-manager"
     ],
     "knows": [
       "memory.rules",
@@ -308,9 +308,7 @@
     "knows": [
       "memory.graph"
     ],
-    "used_by": [
-      "features.core-workspace.memory"
-    ]
+    "used_by": []
   },
   "features.core-workspace.projects": {
     "uses": [
@@ -320,9 +318,7 @@
     "knows": [
       "memory.graph"
     ],
-    "used_by": [
-      "features.core-workspace.memory"
-    ]
+    "used_by": []
   },
   "features.core-workspace.reminders": {
     "uses": [
@@ -379,9 +375,20 @@
     "used_by": []
   },
   "features.customize.connectors": {
-    "uses": [],
+    "uses": [
+      "api.auth",
+      "packages.brain",
+      "packages.harness",
+      "features.customize.skills",
+      "features.customize.plugins",
+      "features.customize.url-discover"
+    ],
     "knows": [],
-    "used_by": []
+    "used_by": [
+      "features.customize.plugins",
+      "features.customize.url-discover",
+      "features.system.api-management"
+    ]
   },
   "features.customize.model-providers": {
     "uses": [],
@@ -389,9 +396,13 @@
     "used_by": []
   },
   "features.customize.plugins": {
-    "uses": [],
+    "uses": [
+      "features.customize.connectors"
+    ],
     "knows": [],
-    "used_by": []
+    "used_by": [
+      "features.customize.connectors"
+    ]
   },
   "features.customize.preferences": {
     "uses": [],
@@ -401,7 +412,9 @@
   "features.customize.skills": {
     "uses": [],
     "knows": [],
-    "used_by": []
+    "used_by": [
+      "features.customize.connectors"
+    ]
   },
   "features.customize.themes-skins": {
     "uses": [],
@@ -409,9 +422,13 @@
     "used_by": []
   },
   "features.customize.url-discover": {
-    "uses": [],
+    "uses": [
+      "features.customize.connectors"
+    ],
     "knows": [],
-    "used_by": []
+    "used_by": [
+      "features.customize.connectors"
+    ]
   },
   "features.devices.app-launcher": {
     "uses": [],
@@ -548,7 +565,12 @@
     "used_by": []
   },
   "features.system.api-management": {
-    "uses": [],
+    "uses": [
+      "features.customize.connectors",
+      "api.auth",
+      "packages.brain",
+      "packages.harness"
+    ],
     "knows": [],
     "used_by": []
   },
@@ -959,6 +981,8 @@
       "features.core-workspace.boards",
       "features.core-workspace.history",
       "features.core-workspace.insights",
+      "features.customize.connectors",
+      "features.system.api-management",
       "features.system.safety-center",
       "memory.engine",
       "memory.rules",
@@ -1042,6 +1066,8 @@
       "command-center.approvals",
       "features.core-workspace.boards",
       "features.core-workspace.reminders",
+      "features.customize.connectors",
+      "features.system.api-management",
       "features.system.safety-center",
       "packages.chat"
     ]

@@ -17,6 +17,7 @@ const BoardsPage = lazy(() => import('../../features/core-workspace/boards/ui/Bo
 const HistoryPage = lazy(() => import('../../features/core-workspace/history/ui/HistoryPage').then((m) => ({ default: m.HistoryPage })));
 const SafetyCenterPage = lazy(() => import('../../features/system/safety-center/ui/SafetyCenterPage').then((m) => ({ default: m.SafetyCenterPage })));
 const ApprovalsPage = lazy(() => import('../../command-center/approvals/ui/ApprovalsPage').then((m) => ({ default: m.ApprovalsPage })));
+const CustomizePage = lazy(() => import('./components/CustomizePage').then((m) => ({ default: m.CustomizePage })));
 
 export function App() {
   const [authState, setAuthState] = useState<AuthGateState>('loading');
@@ -107,6 +108,7 @@ export function App() {
           {page === 'history' && <HistoryPage />}
           {page === 'safety' && <SafetyCenterPage />}
           {page === 'approvals' && <ApprovalsPage />}
+          {page === 'customize' && <CustomizePage />}
           <MorePage active={page === 'more'} query={query} />
         </main>
       </div>

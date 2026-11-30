@@ -5,10 +5,15 @@
   "group": "system",
   "owner_squad": "S11",
   "phase": 2,
-  "status": "planned",
-  "does": "API keys",
-  "uses": [],
+  "status": "built",
+  "does": "API credential vault metadata, server-side encryption proposal and revocation UI",
+  "uses": [
+    "features.customize.connectors",
+    "api.auth",
+    "packages.brain",
+    "packages.harness"
+  ],
   "knows": [],
   "autonomy_default": "L0",
-  "version": "0.0.1"
+  "version": "0.1.0"
 }

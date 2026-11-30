@@ -169,6 +169,30 @@ test('D4 safety-center and approvals contracts cover all 6 actions strictly', ()
   assert.ok(ROUTES['tasks.approvals.revoke'].input.safeParse({ id: id(), definition_hash: hash, confirmed: true }).success);
   assert.ok(!ROUTES['tasks.approvals.revoke'].input.safeParse({ id: id(), definition_hash: 'short', confirmed: true }).success);
 });
+test('S11 D3-B1 customize and api-keys contracts cover all 15 actions strictly', () => {
+  const s11Keys = Object.keys(ROUTES).filter((k) =>
+    k.startsWith('tasks.skills.') || k.startsWith('tasks.plugins.') || k.startsWith('tasks.connectors.') || k.startsWith('tasks.api-keys.'),
+  );
+  assert.equal(s11Keys.length, 15);
+  assert.ok(ROUTES['tasks.skills.list'].input.safeParse({}).success);
+  assert.ok(ROUTES['tasks.skills.add'].input.safeParse({ key: 'daily-brief', name: 'Daily Brief', summary: 'Morning summary', confirmed: true }).success);
+  assert.ok(!ROUTES['tasks.skills.add'].input.safeParse({ key: 'daily-brief', name: 'Daily Brief', summary: 'ok', api_key: 'secret', confirmed: true }).success);
+  assert.ok(ROUTES['tasks.skills.update'].input.safeParse({ id: id(), key: 'daily-brief', name: 'Daily Brief', summary: 'Updated', confirmed: true }).success);
+  assert.ok(ROUTES['tasks.skills.remove'].input.safeParse({ id: id(), confirmed: true }).success);
+  assert.ok(ROUTES['tasks.plugins.list'].input.safeParse({}).success);
+  assert.ok(ROUTES['tasks.plugins.add'].input.safeParse({ key: 'gmail', name: 'Gmail', reference_url: 'https://example.com/gmail', confirmed: true }).success);
+  assert.ok(ROUTES['tasks.plugins.enable'].input.safeParse({ id: id(), enabled: true, confirmed: true }).success);
+  assert.ok(ROUTES['tasks.plugins.remove'].input.safeParse({ id: id(), confirmed: true }).success);
+  assert.ok(ROUTES['tasks.connectors.list'].input.safeParse({}).success);
+  assert.ok(ROUTES['tasks.connectors.add'].input.safeParse({ key: 'mcp-1', name: 'MCP 1', provider: 'custom-mcp-api', transport: 'mcp-streamable-http', endpoint: 'https://api.example.com/mcp', permissions: ['read'], confirmed: true }).success);
+  assert.ok(!ROUTES['tasks.connectors.add'].input.safeParse({ key: 'mcp-1', name: 'MCP 1', provider: 'custom-mcp-api', transport: 'mcp-streamable-http', endpoint: 'https://api.example.com/mcp', permissions: ['read'], token: 'secret', confirmed: true }).success);
+  assert.ok(ROUTES['tasks.connectors.update'].input.safeParse({ id: id(), name: 'MCP 2', confirmed: true }).success);
+  assert.ok(ROUTES['tasks.connectors.permissions'].input.safeParse({ id: id(), permissions: ['read', 'write'], confirmed: true }).success);
+  assert.ok(ROUTES['tasks.connectors.remove'].input.safeParse({ id: id(), confirmed: true }).success);
+  assert.ok(ROUTES['tasks.api-keys.list'].input.safeParse({}).success);
+  assert.ok(ROUTES['tasks.api-keys.revoke'].input.safeParse({ id: id(), confirmed: true }).success);
+});
+
 
 
 
