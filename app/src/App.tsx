@@ -7,6 +7,7 @@ const Sprite = lazy(() => import('./components/Sprite').then((m) => ({ default: 
 const Sidebar = lazy(() => import('./components/Sidebar').then((m) => ({ default: m.Sidebar })));
 const Topbar = lazy(() => import('./components/Topbar').then((m) => ({ default: m.Topbar })));
 const HomePage = lazy(() => import('./components/HomePage').then((m) => ({ default: m.HomePage })));
+const Chat = lazy(() => import('./components/Chat').then((m) => ({ default: m.Chat })));
 const MorePage = lazy(() => import('./components/MorePage').then((m) => ({ default: m.MorePage })));
 const Boot = lazy(() => import('./components/Boot').then((m) => ({ default: m.Boot })));
 const TodayPage = lazy(() => import('../../features/core-workspace/today/ui/TodayPage').then((m) => ({ default: m.TodayPage })));
@@ -100,6 +101,7 @@ export function App() {
         <main className="main">
           <Topbar page={page} query={query} onQuery={setQuery} />
           <HomePage active={page === 'home'} onUnauthorized={handleLock} />
+          {page === 'chat' && <section className="card companion" aria-label="Chat" style={{ justifyContent: 'flex-end' }}><Chat onUnauthorized={handleLock} /></section>}
           {page === 'today' && <TodayPage onOpenTasks={() => go('tasks')} />}
           {page === 'tasks' && <TaskManagerPage />}
           {page === 'memory' && <MemoryWorkspacePage />}
