@@ -17,11 +17,11 @@ function AiMessage({ text, onTick }: { text: string; onTick: () => void }) {
 }
 
 // The thread, the text box and the three buttons. Same markup and classes as the approved UI.
-export function Chat({ onUnauthorized }: { onUnauthorized?: () => void } = {}) {
+export function Chat({ onUnauthorized, initialThreadId }: { onUnauthorized?: () => void; initialThreadId?: string | null } = {}) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [value, setValue] = useState('');
   const [rec, setRec] = useState(false);
-  const [threadId, setThreadId] = useState<string | null>(null);
+  const [threadId, setThreadId] = useState<string | null>(initialThreadId ?? null);
   const thread = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -49,32 +49,35 @@ export function Chat({ onUnauthorized }: { onUnauthorized?: () => void } = {}) {
     return () => document.removeEventListener('click', handleSuggestion);
   }, []);
 
-  async function loadUserThreadAndMessages(canceledRef = { current: false }) {
+  async function loadUserThreadAndMessages(canceledRef = { current: false }, requestedThreadId?: string | null) {
     try {
-      const listRes = await fetch('/api/chat/threads.list', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ limit: 10 }),
-      });
-      if (shouldRelockOnStatus(listRes.status)) { onUnauthorized?.(); return; }
-      if (!listRes.ok || canceledRef.current) return;
-      const listData = await listRes.json();
-      let activeId: string;
-      if (listData?.ok && Array.isArray(listData.data?.threads) && listData.data.threads.length > 0) {
-        activeId = listData.data.threads[0].id;
-      } else {
-        const createRes = await fetch('/api/chat/threads.create', {
+      let activeId: string | undefined = requestedThreadId || undefined;
+      if (!activeId) {
+        const listRes = await fetch('/api/chat/threads.list', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ title: 'Main Chat' }),
+          body: JSON.stringify({ limit: 10 }),
         });
-        if (shouldRelockOnStatus(createRes.status)) { onUnauthorized?.(); return; }
-        if (!createRes.ok || canceledRef.current) return;
-        const createData = await createRes.json();
-        activeId = createData?.data?.thread?.id;
+        if (shouldRelockOnStatus(listRes.status)) { onUnauthorized?.(); return; }
+        if (!listRes.ok || canceledRef.current) return;
+        const listData = await listRes.json();
+        if (listData?.ok && Array.isArray(listData.data?.threads) && listData.data.threads.length > 0) {
+          activeId = listData.data.threads[0].id;
+        } else {
+          const createRes = await fetch('/api/chat/threads.create', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ title: 'Main Chat' }),
+          });
+          if (shouldRelockOnStatus(createRes.status)) { onUnauthorized?.(); return; }
+          if (!createRes.ok || canceledRef.current) return;
+          const createData = await createRes.json();
+          activeId = createData?.data?.thread?.id;
+        }
       }
       if (!activeId || canceledRef.current) return;
       setThreadId(activeId);
+      setMsgs([]);
 
       const msgRes = await fetch('/api/chat/messages.list', {
         method: 'POST',
@@ -98,10 +101,10 @@ export function Chat({ onUnauthorized }: { onUnauthorized?: () => void } = {}) {
 
   useEffect(() => {
     const canceledRef = { current: false };
-    void loadUserThreadAndMessages(canceledRef);
+    void loadUserThreadAndMessages(canceledRef, initialThreadId);
     return () => { canceledRef.current = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [initialThreadId]);
 
   const add = (who: Msg['who'], text: string) => setMsgs((m) => [...m, { id: nextId.current++, who, text }]);
 

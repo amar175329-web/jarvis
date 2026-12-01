@@ -24,6 +24,7 @@ export function App() {
   const [authState, setAuthState] = useState<AuthGateState>('loading');
   const [page, setPage] = useState<Page>('home');
   const [query, setQuery] = useState('');
+  const [chatThreadId, setChatThreadId] = useState<string | null>(null);
 
   const checkSession = useCallback(async (signal?: { canceled: boolean }) => {
     try {
@@ -101,13 +102,13 @@ export function App() {
         <main className="main">
           <Topbar page={page} query={query} onQuery={setQuery} />
           <HomePage active={page === 'home'} onUnauthorized={handleLock} />
-          {page === 'chat' && <section className="card companion" aria-label="Chat" style={{ justifyContent: 'flex-end' }}><Chat onUnauthorized={handleLock} /></section>}
+          {page === 'chat' && <section className="card companion chat-page-card" aria-label="Chat"><Chat onUnauthorized={handleLock} initialThreadId={chatThreadId} /></section>}
           {page === 'today' && <TodayPage onOpenTasks={() => go('tasks')} />}
           {page === 'tasks' && <TaskManagerPage />}
           {page === 'memory' && <MemoryWorkspacePage />}
           {page === 'insights' && <InsightsPage />}
           {page === 'boards' && <BoardsPage />}
-          {page === 'history' && <HistoryPage />}
+          {page === 'history' && <HistoryPage onContinueThread={(tid) => { setChatThreadId(tid); go('chat'); }} />}
           {page === 'safety' && <SafetyCenterPage />}
           {page === 'approvals' && <ApprovalsPage />}
           {page === 'customize' && <CustomizePage />}

@@ -11,7 +11,7 @@ function when(value: string) {
     : 'Time unavailable';
 }
 
-export function HistoryPage() {
+export function HistoryPage({ onContinueThread }: { onContinueThread?: (threadId: string) => void } = {}) {
   const [tab, setTab] = useState<Tab>('conversations');
   const [threads, setThreads] = useState<HistoryThread[]>([]);
   const [selected, setSelected] = useState<HistoryThread | null>(null);
@@ -102,6 +102,7 @@ export function HistoryPage() {
       <section className="card s05-message-panel" aria-label="Selected conversation">
         {selected ? <>
           <div className="s05-message-heading"><b>{selected.private ? 'Private conversation' : selected.title}</b><small>{when(selected.created_at)}</small></div>
+          {onContinueThread && <button type="button" className="s05-continue-chat" onClick={() => onContinueThread(selected.id)}>Isi chat ko jaari rakho</button>}
           {messageBusy ? <p className="s08-muted">Loading messages…</p> : messages.length ? <div className="s05-message-list">
             {messages.map((message) => <article className={`s05-message ${message.role}`} key={message.id}>
               <div className="s05-message-meta">{message.role === 'user' ? 'You' : 'JARVIS'} {message.private && <span className="s05-private-badge">private</span>}</div>
