@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { shouldRelockOnStatus } from '../ownerLockPolicy';
 import { notesFilesApi } from '../../../features/core-workspace/memory/src/api-client';
+import { classifySensitivity } from '../../../features/core-workspace/task-manager/src/sensitivity.mjs';
 
 type Msg = { id: number; who: 'me' | 'ai'; text: string };
 type UploadedAttachment = { id: string; storage_ref: string; file_name: string; mime_type: string; size_bytes: number };
@@ -19,6 +20,15 @@ function resolveAllowedMime(file: File): string | null {
   if (file.type && ALLOWED_ATTACH_MIMES.has(file.type)) return file.type;
   const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
   return EXT_TO_MIME[ext] ?? null;
+}
+
+const PRIVATE_TIER_MARKER = /\b(?:t2|t3|private|confidential|personal)\b/i;
+
+function isPrivateAttachment(file: File, promptText: string): boolean {
+  const combined = `${file.name} ${promptText}`.trim();
+  if (!combined) return false;
+  if (PRIVATE_TIER_MARKER.test(combined)) return true;
+  return classifySensitivity(combined).sensitive;
 }
 
 // One AI message that "types" itself, smoothly rendering chunks with completion class.
@@ -207,8 +217,8 @@ export function Chat({
     const trimmed = rawText.trim();
     if (!trimmed && !attachedFile) return;
 
-    // Private attachment guard: never send to cloud without explicit owner approval when local model is unavailable.
-    if (attachedFile && !cloudApproved) {
+    // Private attachment guard: ask cloud confirmation ONLY when classified private/T2/T3.
+    if (attachedFile && !cloudApproved && isPrivateAttachment(attachedFile, trimmed)) {
       setCloudConfirm({ text: trimmed, file: attachedFile });
       return;
     }
@@ -260,6 +270,12 @@ export function Chat({
           ? 'Kill switch ON hai, main kuch nahi kar raha.'
           : (sendData?.error?.message || 'Message bhejne mein samasya aayi.');
         add('ai', errMsg);
+        return;
+      }
+
+      // Honest status: until server/gateway forwards image bytes to a vision model, never guess or claim "private".
+      if (uploadedAttachments?.some((att) => att.mime_type.startsWith('image/'))) {
+        add('ai', 'Mujhe image abhi dikh nahi rahi (sirf naam mila)');
         return;
       }
 
