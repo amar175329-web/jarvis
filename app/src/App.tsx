@@ -92,23 +92,31 @@ export function App() {
     return <OwnerLock onUnlocked={handleUnlocked} />;
   }
 
-  const go = (p: Page) => { setPage(p); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const go = (p: Page) => {
+    if (p === 'chat') setChatThreadId(null);
+    setPage(p);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <Suspense fallback={<main className="owner-lock-shell" role="status" aria-live="polite"><div className="owner-lock-loading">Loading...</div></main>}>
       <Sprite />
-      <div className="app">
+      <div className={'app' + (page === 'chat' ? ' chat-page-open' : '')}>
         <Sidebar page={page} onNav={go} />
         <main className="main">
           <Topbar page={page} query={query} onQuery={setQuery} />
           <HomePage active={page === 'home'} onUnauthorized={handleLock} />
-          {page === 'chat' && <section className="card companion chat-page-card" aria-label="Chat"><Chat onUnauthorized={handleLock} initialThreadId={chatThreadId} /></section>}
+          {page === 'chat' && (
+            <section className="card companion chat-page-card" aria-label="Chat">
+              <Chat onUnauthorized={handleLock} initialThreadId={chatThreadId} startEmpty={true} onNewChat={() => setChatThreadId(null)} />
+            </section>
+          )}
           {page === 'today' && <TodayPage onOpenTasks={() => go('tasks')} />}
           {page === 'tasks' && <TaskManagerPage />}
           {page === 'memory' && <MemoryWorkspacePage />}
           {page === 'insights' && <InsightsPage />}
           {page === 'boards' && <BoardsPage />}
-          {page === 'history' && <HistoryPage onContinueThread={(tid) => { setChatThreadId(tid); go('chat'); }} />}
+          {page === 'history' && <HistoryPage onContinueThread={(tid) => { setChatThreadId(tid); setPage('chat'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
           {page === 'safety' && <SafetyCenterPage />}
           {page === 'approvals' && <ApprovalsPage />}
           {page === 'customize' && <CustomizePage />}
