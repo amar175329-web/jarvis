@@ -223,25 +223,33 @@ export function Chat({
       return;
     }
 
-    const displayText = attachedFile
-      ? (trimmed ? `[${attachedFile.name}]\n${trimmed}` : `Attached: ${attachedFile.name}`)
-      : trimmed;
-    const sendText = trimmed || `Attached file: ${attachedFile?.name ?? 'file'}`;
-
     setUploading(true);
     setCloudConfirm(null);
     let uploadedAttachments: UploadedAttachment[] | undefined;
-    try {
-      if (attachedFile) {
+    let uploadErrorMsg: string | null = null;
+    if (attachedFile) {
+      try {
         const ref = await uploadAttachment(attachedFile);
         uploadedAttachments = [ref];
+      } catch (err) {
+        uploadErrorMsg = err instanceof Error ? err.message : 'Storage/permission uplabdh nahi hai.';
+      } finally {
         setPendingFile(null);
       }
-    } catch (err) {
-      setUploading(false);
-      add('ai', err instanceof Error ? err.message : 'File upload nahi hui; message cloud par nahi bheja gaya.');
-      return;
     }
+
+    if (uploadErrorMsg) {
+      add('ai', `File upload nahi ho payi (${attachedFile?.name ?? 'file'}): ${uploadErrorMsg}`);
+      if (!trimmed) {
+        setUploading(false);
+        return;
+      }
+    }
+
+    const displayText = uploadedAttachments && attachedFile
+      ? (trimmed ? `[${attachedFile.name}]\n${trimmed}` : `Attached: ${attachedFile.name}`)
+      : trimmed;
+    const sendText = trimmed || `Attached file: ${attachedFile?.name ?? 'file'}`;
 
     add('me', displayText);
     setValue('');
@@ -384,54 +392,56 @@ export function Chat({
       <div className={'chat-thread' + (msgs.length ? ' on' : '')} id="chat-thread" aria-live="polite" ref={thread}>
         {msgs.map((m) => m.who === 'me' ? <div key={m.id} className="msg me">{m.text}</div> : <AiMessage key={m.id} text={m.text} onTick={scrollDown} />)}
       </div>
-      {cloudConfirm && (
-        <div className="chat-cloud-confirm" role="alertdialog" aria-label="Cloud model confirmation">
-          <p>Yeh attachment private hai aur abhi local model uplabdh nahi hai. <strong>Ise cloud model par bhejun? (haan/nahi)</strong></p>
-          <div className="chat-cloud-actions">
-            <button type="button" className="chat-cloud-yes" disabled={uploading} onClick={() => void dispatchSend(cloudConfirm.text, cloudConfirm.file, true)}>Haan</button>
-            <button type="button" className="chat-cloud-no" disabled={uploading} onClick={() => { setCloudConfirm(null); add('ai', 'Theek hai, attachment cloud par nahi bheja gaya.'); }}>Nahi</button>
+      <div className="chat-bottom-dock">
+        {cloudConfirm && (
+          <div className="chat-cloud-confirm" role="alertdialog" aria-label="Cloud model confirmation">
+            <p>Yeh attachment private hai aur abhi local model uplabdh nahi hai. <strong>Ise cloud model par bhejun? (haan/nahi)</strong></p>
+            <div className="chat-cloud-actions">
+              <button type="button" className="chat-cloud-yes" disabled={uploading} onClick={() => void dispatchSend(cloudConfirm.text, cloudConfirm.file, true)}>Haan</button>
+              <button type="button" className="chat-cloud-no" disabled={uploading} onClick={() => { setCloudConfirm(null); add('ai', 'Theek hai, attachment cloud par nahi bheja gaya.'); }}>Nahi</button>
+            </div>
           </div>
+        )}
+        {pendingFile && (
+          <div className="chat-attach-bar" aria-label="Selected attachment">
+            <span className="chat-attach-chip">
+              <span className="chat-attach-name">{pendingFile.name}</span>
+              <button
+                type="button"
+                className="chat-attach-remove"
+                aria-label="Remove attachment"
+                disabled={uploading}
+                onClick={() => { setPendingFile(null); setCloudConfirm(null); }}
+              >
+                ×
+              </button>
+            </span>
+          </div>
+        )}
+        <div className="chat-compose" onClick={(e) => { if (!(e.target as HTMLElement).closest('button')) input.current?.focus(); }}>
+          <span className="spark t-blue"><svg className="i " aria-hidden="true"><use href="#i-spark" /></svg></span>
+          <textarea id="chat-input" rows={1} placeholder={uploading ? 'Upload ho raha hai...' : 'Talk to Jarvis...'} aria-label="Message Jarvis" enterKeyHint="send" autoComplete="off" spellCheck={true} ref={input}
+            value={value} onChange={(e) => setValue(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} />
+          <button className="compose-tool t-blue" title="Attach" aria-label="Attach file" type="button" disabled={uploading} onClick={() => file.current?.click()}><svg className="i " aria-hidden="true"><use href="#i-plus" /></svg></button>
+          <button className={'compose-tool t-violet' + (rec ? ' rec' : '')} title="Voice" aria-label="Voice input" type="button" onClick={() => setRec((r) => !r)}><svg className="i " aria-hidden="true"><use href="#i-mic" /></svg></button>
+          <button className={'send' + (canSend ? ' ready' : '')} id="send-btn" type="button" aria-label="Send" disabled={!canSend} onClick={send}><svg className="i " aria-hidden="true"><use href="#i-send" /></svg></button>
+          <input
+            type="file"
+            hidden
+            ref={file}
+            accept=".txt,.md,.pdf,.png,.jpg,.jpeg,.csv,.docx"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) {
+                setPendingFile(f);
+                setCloudConfirm(null);
+                e.target.value = '';
+                input.current?.focus();
+              }
+            }}
+          />
         </div>
-      )}
-      {pendingFile && (
-        <div className="chat-attach-bar" aria-label="Selected attachment">
-          <span className="chat-attach-chip">
-            <span className="chat-attach-name">{pendingFile.name}</span>
-            <button
-              type="button"
-              className="chat-attach-remove"
-              aria-label="Remove attachment"
-              disabled={uploading}
-              onClick={() => { setPendingFile(null); setCloudConfirm(null); }}
-            >
-              ×
-            </button>
-          </span>
-        </div>
-      )}
-      <div className="chat-compose" onClick={(e) => { if (!(e.target as HTMLElement).closest('button')) input.current?.focus(); }}>
-        <span className="spark t-blue"><svg className="i " aria-hidden="true"><use href="#i-spark" /></svg></span>
-        <textarea id="chat-input" rows={1} placeholder={uploading ? 'Upload ho raha hai...' : 'Talk to Jarvis...'} aria-label="Message Jarvis" enterKeyHint="send" autoComplete="off" spellCheck={true} ref={input}
-          value={value} onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} />
-        <button className="compose-tool t-blue" title="Attach" aria-label="Attach file" type="button" disabled={uploading} onClick={() => file.current?.click()}><svg className="i " aria-hidden="true"><use href="#i-plus" /></svg></button>
-        <button className={'compose-tool t-violet' + (rec ? ' rec' : '')} title="Voice" aria-label="Voice input" type="button" onClick={() => setRec((r) => !r)}><svg className="i " aria-hidden="true"><use href="#i-mic" /></svg></button>
-        <button className={'send' + (canSend ? ' ready' : '')} id="send-btn" type="button" aria-label="Send" disabled={!canSend} onClick={send}><svg className="i " aria-hidden="true"><use href="#i-send" /></svg></button>
-        <input
-          type="file"
-          hidden
-          ref={file}
-          accept=".txt,.md,.pdf,.png,.jpg,.jpeg,.csv,.docx"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) {
-              setPendingFile(f);
-              setCloudConfirm(null);
-              e.target.value = '';
-              input.current?.focus();
-            }
-          }}
-        />
       </div>
     </>
   );

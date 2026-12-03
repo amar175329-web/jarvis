@@ -72,6 +72,33 @@ export function App() {
     return () => document.removeEventListener('pointermove', move);
   }, [authState]);
 
+  useEffect(() => {
+    const syncVh = () => {
+      const h = Math.round(window.visualViewport?.height ?? window.innerHeight);
+      if (h > 0) document.documentElement.style.setProperty('--app-vh', `${h}px`);
+    };
+    syncVh();
+    const vv = window.visualViewport;
+    window.addEventListener('resize', syncVh);
+    vv?.addEventListener('resize', syncVh);
+    vv?.addEventListener('scroll', syncVh);
+    return () => {
+      window.removeEventListener('resize', syncVh);
+      vv?.removeEventListener('resize', syncVh);
+      vv?.removeEventListener('scroll', syncVh);
+    };
+  }, []);
+
+  useEffect(() => {
+    const isChat = authState === 'unlocked' && page === 'chat';
+    document.documentElement.classList.toggle('chat-lock-body', isChat);
+    document.body.classList.toggle('chat-lock-body', isChat);
+    return () => {
+      document.documentElement.classList.remove('chat-lock-body');
+      document.body.classList.remove('chat-lock-body');
+    };
+  }, [authState, page]);
+
   const handleLock = useCallback(() => {
     setAuthState('locked');
   }, []);
