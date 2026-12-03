@@ -7,6 +7,9 @@ import { MemoryService, type MedicineReminderRequest } from '../../packages/memo
 import { decide as decideMemoryPolicy } from '../../packages/memory/src/policy.ts';
 import { classify as classifyMemory } from '../../packages/memory/src/classify.ts';
 import { findSecrets as findMemorySecretsFn } from '../../packages/memory/src/redact.ts';
+import { SupabaseChatMemoryFeed } from '../../packages/memory/src/chat-feed.ts';
+import { SupabaseMemoryLifecycle } from '../../packages/memory/src/lifecycle.ts';
+import { MEMORY_PURPOSES, type MemoryPurpose } from '../../packages/memory/src/types.ts';
 import { parseNaturalLanguage } from '../../features/core-workspace/task-manager/src/natural-language.mjs';
 import { classifySensitivity } from '../../features/core-workspace/task-manager/src/sensitivity.mjs';
 import { consumeMedicineReminderRequest } from '../../features/core-workspace/reminders/src/memory-handoff.mjs';
@@ -600,6 +603,94 @@ async function dispatch(request: Request, options: Options = {}) {
     throw error;
   }
   if (!body) return withCookie(fail(400, 'bad_request', 'Valid JSON body required hai.'), owner.setCookie);
+
+  // H1 mount (CHANGE_REQUEST_API + CHANGE_REQUEST_POWERS): 6 chat memory feed & lifecycle actions in existing api/tasks/index.ts.
+  if (action.startsWith('memory.chat_feed.')) {
+    const getKillState = async (): Promise<'off' | 'on' | 'unreadable'> => {
+      try {
+        const s = await killStore(c, owner).read(owner.user.id);
+        if (!s) return 'unreadable';
+        return s.kill ? 'on' : 'off';
+      } catch {
+        return 'unreadable';
+      }
+    };
+    const memoryStore = new SupabaseMemoryStore({
+      url: c.url,
+      apiKey: c.anonKey,
+      ownerId: owner.user.id,
+      getBearer: () => owner.accessToken,
+      fetch: c.fetcher,
+    });
+    const feed = new SupabaseChatMemoryFeed({
+      store: memoryStore,
+      ownerId: owner.user.id,
+      url: c.url,
+      anonKey: c.anonKey,
+      getBearer: () => owner.accessToken,
+      getKillState,
+      fetch: c.fetcher,
+    });
+    const lifecycle = new SupabaseMemoryLifecycle({
+      url: c.url,
+      anonKey: c.anonKey,
+      ownerId: owner.user.id,
+      getBearer: () => owner.accessToken,
+      fetch: c.fetcher,
+    });
+
+    if (action === 'memory.chat_feed.list') {
+      const limit = typeof body.limit === 'number' ? body.limit : undefined;
+      const result = await feed.list({ ...(limit ? { limit } : {}) });
+      return withCookie(success(result), owner.setCookie);
+    }
+    if (action === 'memory.chat_feed.unlock') {
+      const purpose = typeof body.purpose === 'string' ? body.purpose : '';
+      if (!(MEMORY_PURPOSES as readonly string[]).includes(purpose)) {
+        return withCookie(fail(400, 'bad_request', 'Valid typed purpose required hai.'), owner.setCookie);
+      }
+      const limit = typeof body.limit === 'number' ? body.limit : undefined;
+      const result = await feed.list({ purpose: purpose as MemoryPurpose, ...(limit ? { limit } : {}) });
+      return withCookie(success(result), owner.setCookie);
+    }
+
+    const kill = await getKillState();
+    if (kill !== 'off') {
+      return withCookie(fail(403, 'kill_switch_on', 'Kill switch ON ya unreadable hai; memory lifecycle action block hai.'), owner.setCookie);
+    }
+
+    try {
+      if (action === 'memory.chat_feed.forget') {
+        const id = String(body.id ?? '');
+        if (!UUID.test(id)) return withCookie(fail(400, 'bad_request', 'Memory id invalid hai.'), owner.setCookie);
+        const result = await lifecycle.forget(id);
+        return withCookie(success(result), owner.setCookie);
+      }
+      if (action === 'memory.chat_feed.pin') {
+        const id = String(body.id ?? '');
+        if (!UUID.test(id) || typeof body.pinned !== 'boolean') {
+          return withCookie(fail(400, 'bad_request', 'Memory id aur pinned boolean required hai.'), owner.setCookie);
+        }
+        const result = await lifecycle.pin(id, body.pinned);
+        return withCookie(success(result), owner.setCookie);
+      }
+      if (action === 'memory.chat_feed.private') {
+        const id = String(body.id ?? '');
+        if (!UUID.test(id)) return withCookie(fail(400, 'bad_request', 'Memory id invalid hai.'), owner.setCookie);
+        const result = await lifecycle.makePrivate(id);
+        return withCookie(success(result), owner.setCookie);
+      }
+      if (action === 'memory.chat_feed.undo') {
+        const eventId = String(body.eventId ?? body.event_id ?? '');
+        if (!UUID.test(eventId)) return withCookie(fail(400, 'bad_request', 'Undo eventId invalid hai.'), owner.setCookie);
+        const result = await lifecycle.undo(eventId);
+        return withCookie(success(result), owner.setCookie);
+      }
+      return withCookie(fail(404, 'not_found', 'Memory chat feed action nahi mili.'), owner.setCookie);
+    } catch {
+      return withCookie(fail(503, 'unavailable', 'H1 memory lifecycle abhi available nahi hai (schema pending ya service error).'), owner.setCookie);
+    }
+  }
 
   // S09 mount: after owner-session verification and JSON parsing, before S08 switch.
   const s09Group = isS09Action(action);

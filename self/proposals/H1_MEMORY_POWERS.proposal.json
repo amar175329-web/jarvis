@@ -1,0 +1,24 @@
+{
+  "feature_id": "H1_CHAT_MEMORY",
+  "status": "PROPOSAL_ONLY",
+  "powers": [
+    { "id": "memory.chat.capture", "class": "B", "level": "L3", "reversible": true, "kill_required_off": true, "description": "Auto-capture durable facts from Amit-authored chat only; maximum three candidates per turn." },
+    { "id": "memory.chat.recall", "class": "A", "level": "L4", "reversible": false, "kill_required_off": true, "description": "Read this owner's profile, episode summaries and relevant T1 memories." },
+    { "id": "memory.chat.private.read", "class": "A", "level": "L2", "reversible": false, "typed_purpose_required": true, "description": "Purpose-matched T2 read; never expose T2 content in telemetry." },
+    { "id": "memory.chat.episode.summarize", "class": "B", "level": "L3", "reversible": true, "kill_required_off": true, "description": "Summarize non-sensitive user statements within one owner/thread." },
+    { "id": "memory.chat.forget", "class": "B", "level": "L3", "reversible": true, "description": "Reversible forgotten state; not a hard delete." },
+    { "id": "memory.chat.pin", "class": "B", "level": "L3", "reversible": true, "description": "Pin/unpin with reversible state event." },
+    { "id": "memory.chat.private", "class": "B", "level": "L3", "reversible": true, "description": "Move item to T2/private and permit Undo." },
+    { "id": "memory.chat.lifecycle.undo", "class": "B", "level": "L3", "reversible": true, "description": "Undo eligible owner-bound lifecycle event before expiry." },
+    { "id": "memory.chat.hard_delete", "class": "C", "level": "L2", "confirmation": "explicit", "enabled": false, "description": "Not implemented by H1; separate consent required." },
+    { "id": "memory.chat.export_or_share", "class": "C", "level": "L2", "confirmation": "explicit", "enabled": false, "description": "Not implemented by H1; separate consent required." },
+    { "id": "memory.chat.cross_owner_access", "class": "L0", "enabled": false },
+    { "id": "memory.chat.secret_capture", "class": "L0", "enabled": false },
+    { "id": "memory.chat.kill_switch_bypass", "class": "L0", "enabled": false }
+  ],
+  "notes": [
+    "This proposal does not modify or seed the live power registry.",
+    "No new API route is permitted; mount through existing api/tasks/index.ts only.",
+    "Do not toggle the kill switch or apply this proposal without separate approval."
+  ]
+}

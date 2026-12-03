@@ -49,6 +49,34 @@ export const notesFilesApi = {
   completeUpload: (body: Record<string, unknown>) => request<{ id: string; status: 'quarantined'; label: string; badge: 'private' }>('/api/notes-files/workspace.files.complete-upload', body),
   deleteFile: (id: string, confirmed: boolean) => request<{ deleted: boolean }>('/api/notes-files/workspace.files.delete', { id, confirmed }),
 };
+export type ChatFeedStatus = 'connected' | 'khaali' | 'error' | 'disabled';
+export type ChatFeedRow = {
+  id: string;
+  kind: string;
+  title?: string;
+  body?: string;
+  source: 'amit_said' | 'observed' | 'inferred';
+  confidence: number;
+  why?: string;
+  origin: 'chat' | 'voice' | 'ui' | 'import' | 'job' | 'web' | 'screen' | 'message' | 'tool' | 'file';
+  tier: 'normal' | 'sensitive';
+  private: boolean;
+  pinned: boolean;
+  created_at: string;
+  thread_id?: string | null;
+};
+export type ChatFeedResponse = { status: ChatFeedStatus; rows: ChatFeedRow[] };
+export type ChatFeedActionResult = { eventId: string | null; undoUntil?: string };
+
+export const chatFeedApi = {
+  list: (limit = 50) => request<ChatFeedResponse>('/api/memory/memory.chat_feed.list', { limit }),
+  unlock: (purpose: string, limit = 50) => request<ChatFeedResponse>('/api/memory/memory.chat_feed.unlock', { purpose, limit }),
+  forget: (id: string) => request<ChatFeedActionResult>('/api/memory/memory.chat_feed.forget', { id }),
+  pin: (id: string, pinned: boolean) => request<ChatFeedActionResult>('/api/memory/memory.chat_feed.pin', { id, pinned }),
+  makePrivate: (id: string) => request<ChatFeedActionResult>('/api/memory/memory.chat_feed.private', { id }),
+  undo: (eventId: string) => request<{ ok: true; memoryId: string; restored: boolean }>('/api/memory/memory.chat_feed.undo', { eventId }),
+};
+
 export const projectsApi = {
   list: () => request<Sections<WorkspaceProject>>('/api/projects/workspace.projects.list'),
   create: (body: Record<string, unknown>) => request<WorkspaceProject | PrivatePlaceholder>('/api/projects/workspace.projects.create', body),

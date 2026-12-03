@@ -1,0 +1,77 @@
+{
+  "feature_id": "H1_CHAT_MEMORY",
+  "version": 1,
+  "deployment": "not_mounted",
+  "features": [
+    {
+      "id": "context_builder",
+      "implementation": "REAL",
+      "demo": false,
+      "deployed": false,
+      "notes": "Server-side context assembly exists; p35e pipeline mount is pending."
+    },
+    {
+      "id": "write_capable_chat_memory_port",
+      "implementation": "REAL",
+      "demo": false,
+      "deployed": false,
+      "notes": "Owner-bound port and fail-closed kill checks exist; p35e API wiring is pending."
+    },
+    {
+      "id": "automatic_chat_capture",
+      "implementation": "REAL",
+      "demo": false,
+      "deployed": false,
+      "notes": "Strict gateway JSON extraction, redaction, classification, provenance and per-turn cap exist; real gateway credentials/provider integration is NOT RUN."
+    },
+    {
+      "id": "owner_profile_and_episode_recall",
+      "implementation": "REAL",
+      "demo": false,
+      "deployed": false,
+      "notes": "Owner-scoped profile, episode and relevant T1 recall adapter exists; database RPC/Preview is NOT RUN."
+    },
+    {
+      "id": "thread_episode_summaries",
+      "implementation": "REAL",
+      "demo": false,
+      "deployed": false,
+      "notes": "Idle/message-threshold summary engine exists; persistent schema is proposal-only."
+    },
+    {
+      "id": "memory_feed_ui",
+      "implementation": "REAL_COMPONENT_DEMO_MOUNT",
+      "demo": true,
+      "deployed": false,
+      "notes": "Responsive feed component exists; p35e Memory route/actions are not mounted."
+    },
+    {
+      "id": "chat_memory_notice_ui",
+      "implementation": "REAL_COMPONENT_DEMO_MOUNT",
+      "demo": true,
+      "deployed": false,
+      "notes": "Compact notice component exists; p35e Chat renderer is not mounted."
+    },
+    {
+      "id": "forget_pin_private_undo_lifecycle",
+      "implementation": "REAL_ADAPTER_PROPOSAL_SCHEMA",
+      "demo": true,
+      "deployed": false,
+      "notes": "Owner-bound adapter and in-memory implementation exist; required RPC/table SQL is proposal-only and NOT applied."
+    },
+    {
+      "id": "chat_origin_database_columns_and_rpcs",
+      "implementation": "PROPOSAL",
+      "demo": true,
+      "deployed": false,
+      "notes": "origin/thread_id, lifecycle events and H1 RPCs are in a proposal SQL file only."
+    },
+    {
+      "id": "p35e_chat_api_pipeline_and_ui_mount",
+      "implementation": "NOT_MOUNTED",
+      "demo": true,
+      "deployed": false,
+      "notes": "Three change requests describe integration; no existing p35e file was modified."
+    }
+  ]
+}

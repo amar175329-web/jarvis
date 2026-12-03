@@ -17,7 +17,9 @@ import {
 import { SupabaseMemoryStore } from '../../packages/memory/src/supabase-store.ts';
 import { MemoryService } from '../../packages/memory/src/service.ts';
 import { classify as classifyMemoryText } from '../../packages/memory/src/classify.ts';
-import { findSecrets as findMemorySecrets } from '../../packages/memory/src/redact.ts';
+import { findSecrets as findMemorySecrets, redactText as redactMemoryText } from '../../packages/memory/src/redact.ts';
+import { withChatOriginStore } from '../../packages/memory/src/chat-store.ts';
+import { createWriteCapableChatMemoryPort } from '../../packages/harness/src/chat-memory-port.ts';
 import { classifySensitivity } from '../../features/core-workspace/task-manager/src/sensitivity.mjs';
 import { createGateway } from '../../packages/model-gateway/src/gateway.ts';
 import { supabaseUsageStore, memoryUsageStore } from '../../packages/model-gateway/src/stores.ts';
@@ -402,13 +404,17 @@ export async function messagesSendHandler(request: Request, options: ChatOptions
   const message_id = parsed.data.message_id ?? crypto.randomUUID();
   const thread_id = parsed.data.thread_id;
 
+  const safePersistText = findMemorySecrets(parsed.data.text).length
+    ? redactMemoryText(parsed.data.text)
+    : parsed.data.text;
+
   try {
     await store.appendMessage({
       id: message_id,
       ownerId: owner.user.id,
       threadId: thread_id,
       role: 'user',
-      content: parsed.data.text,
+      content: safePersistText,
     });
   } catch {
     return preserveRotatedCookie(fail(503, 'unavailable', 'failed to append message to thread store'), owner.setCookie);
@@ -768,7 +774,64 @@ export async function messagesStreamHandler(request: Request, options: ChatOptio
           currentUsage = { dayRequests: {}, dayUsd: 0, monthUsd: 0 };
         }
 
-        const chatMemory: ChatMemoryPort | undefined = options.memory ?? (c ? createReadOnlyChatMemoryPort(c, owner.user.id, owner.accessToken, killReader) : undefined);
+        const effectiveSettings: Settings = options.settings ?? {
+          paidBigEnabled: false,
+          localHealthy: false,
+        };
+        const captureProvider = effectiveSettings.localHealthy
+          ? 'local'
+          : (activeModels[0]?.provider ?? 'gemini-free');
+        const captureModel = activeModels[0]?.model ?? 'gemini-2.5-flash-lite';
+
+        let chatMemory: ChatMemoryPort | undefined = options.memory;
+        if (!chatMemory && c) {
+          const getKillState = async (): Promise<'off' | 'on' | 'unreadable'> => {
+            try {
+              const ks = await killReader.read(owner.user.id);
+              if (!ks || typeof ks.kill !== 'boolean' || typeof ks.epoch !== 'number' || ks.epoch < 0) return 'unreadable';
+              return ks.kill ? 'on' : 'off';
+            } catch {
+              return 'unreadable';
+            }
+          };
+          const baseStore = new SupabaseMemoryStore({
+            url: c.url,
+            apiKey: c.anonKey,
+            ownerId: owner.user.id,
+            getBearer: () => owner.accessToken,
+            fetch: c.fetcher,
+          });
+          const uuidRe = /^[0-9a-f-]{36}$/i;
+          const originStore = uuidRe.test(owner.user.id)
+            ? withChatOriginStore(baseStore, {
+                url: c.url,
+                anonKey: c.anonKey,
+                ownerId: owner.user.id,
+                ...(uuidRe.test(parsed.data.thread_id) ? { threadId: parsed.data.thread_id } : {}),
+                getBearer: () => owner.accessToken,
+                fetch: c.fetcher,
+              })
+            : baseStore;
+          const memService = new MemoryService({
+            store: originStore,
+            kill: getKillState,
+            embedder: null,
+            embedMode: () => 'off',
+            emit: async () => {},
+          });
+          chatMemory = createWriteCapableChatMemoryPort({
+            ownerId: owner.user.id,
+            store: originStore,
+            service: memService,
+            getKillState,
+            gateway: (req) => gateway.call
+              ? gateway.call(req)
+              : Promise.resolve({ ok: false as const, code: 'provider_error' as const, message: 'gateway call unavailable' }),
+            provider: captureProvider,
+            model: captureModel,
+            threadStore,
+          });
+        }
 
         const result = await handleMessage(chatInput, {
           killSwitch: killReader,
@@ -779,10 +842,7 @@ export async function messagesStreamHandler(request: Request, options: ChatOptio
           gateway,
           modelConfig: options.modelConfig,
           registry: activeModels,
-          settings: options.settings ?? {
-            paidBigEnabled: false,
-            localHealthy: false,
-          },
+          settings: effectiveSettings,
           usage: currentUsage,
           budget: budgetConfigured ? { perDayUsd: Number(dayLimitInrStr) / inrPerUsd, perMonthUsd: Number(monthLimitInrStr) / inrPerUsd } : undefined,
           now,
@@ -810,6 +870,15 @@ export async function messagesStreamHandler(request: Request, options: ChatOptio
                 status: 'done',
               });
             } catch { /* clean ignore */ }
+          }
+          if (result.memoryNotices?.length) {
+            sendFrame({
+              type: 'chat.memory.notice',
+              thread_id: parsed.data.thread_id,
+              message_id: parsed.data.message_id,
+              notices: result.memoryNotices,
+              ...(result.memoryStatus ? { status: result.memoryStatus } : {}),
+            });
           }
         } else if (result.status === 'needs_model' || result.status === 'failed') {
           // Requirement 4: Agar jeetne wale ka model fail/error ho: pending row DELETE karo (error text save nahi hoga, P12 gap 4 ka niyam), taaki retry chal sake.

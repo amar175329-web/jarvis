@@ -73,6 +73,16 @@ export type ChatAttachmentRef = {
 export interface ChatMemoryPort {
   recall(options: { text: string; purpose?: MemoryPurpose }): Promise<Recall>;
   remember(candidate: Candidate): Promise<RememberResult>;
+  buildContext?(input: {
+    userText: string;
+    purpose?: MemoryPurpose;
+    externalData?: readonly { source: 'web' | 'file' | 'tool' | 'screen' | 'message'; text: string }[];
+  }): Promise<{ context: { system: string; user: string }; recallStatus: 'connected' | 'khaali' | 'error' | 'disabled' }>;
+  captureAfterAnswer?(input: {
+    userText: string;
+    untrustedData?: readonly { source: 'web' | 'file' | 'tool' | 'screen' | 'message'; text: string }[];
+  }): Promise<{ status: string; saved: number; asked: number; dropped: number; notices: string[] }>;
+  maybeSummarizeThread?(input: { threadId: string; messages: readonly ChatMessage[]; idle?: boolean }): Promise<{ status: 'saved' | 'asked' | 'skipped' | 'error'; reason?: string }>;
 }
 
 /** Server-side adapter backed only by migration 0034 tables and authenticated RLS. */

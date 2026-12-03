@@ -56,6 +56,8 @@ export type HandleMessageResult = {
   depth?: Route;
   memorySaved?: boolean;
   memoryNotice?: string;
+  memoryNotices?: string[];
+  memoryStatus?: 'connected' | 'khaali' | 'error' | 'disabled';
   modelError?: Extract<GatewayResult, { ok: false }>['code'];
 };
 
@@ -161,17 +163,19 @@ export async function handleMessage(input: ChatInput, deps: ChatDependencies): P
   const care = detectCareSignal(originalText);
   const kill = await readKillFailClosed(deps.killSwitch);
 
+  const persistableUserText = findSecrets(originalText).length ? redactText(originalText) : originalText;
+
   if (care) {
     const userAlreadyPersisted = Boolean(deps.userMessagePersisted || input.messageId);
     if (!userAlreadyPersisted && deps.threads && deps.ownerId && input.threadId) {
       try {
         const existing = await deps.threads.listMessages({ ownerId: deps.ownerId, threadId: input.threadId, limit: 10 });
-        const alreadySaved = existing.some((m) => m.id === input.messageId || (m.role === 'user' && m.content === originalText));
+        const alreadySaved = existing.some((m) => m.id === input.messageId || (m.role === 'user' && m.content === persistableUserText));
         if (!alreadySaved) {
-          await persistThreadMessage(deps, input, 'user', originalText);
+          await persistThreadMessage(deps, input, 'user', persistableUserText);
         }
       } catch {
-        await persistThreadMessage(deps, input, 'user', originalText);
+        await persistThreadMessage(deps, input, 'user', persistableUserText);
       }
     }
     await emitReply(CARE_REPLY, deps.emit ?? (() => undefined), { threadId: input.threadId, messageId: input.messageId }, deps.chunkSize ?? 48);
@@ -205,14 +209,31 @@ export async function handleMessage(input: ChatInput, deps: ChatDependencies): P
   const depth = routeDepth({ text: safeText, tags: (privateInput || purpose) ? ['personal'] : undefined });
 
   let memoryRecall: Awaited<ReturnType<ChatMemoryPort['recall']>> | undefined;
-  if (deps.memory) memoryRecall = await deps.memory.recall({ text: safeText, ...(purpose ? { purpose } : {}) });
+  let memoryStatus: 'connected' | 'khaali' | 'error' | 'disabled' | undefined;
+  let h1Context: { system: string; user: string } | undefined;
+  if (deps.memory?.buildContext) {
+    try {
+      const built = await deps.memory.buildContext({
+        userText: safeText,
+        ...(purpose ? { purpose } : {}),
+        externalData: sanitizedData,
+      });
+      h1Context = built.context;
+      memoryStatus = built.recallStatus;
+    } catch {
+      memoryStatus = 'error';
+    }
+  } else if (deps.memory) {
+    memoryRecall = await deps.memory.recall({ text: safeText, ...(purpose ? { purpose } : {}) });
+  }
   const privateHitCount = memoryRecall?.private_hits ?? 0;
 
+  let threadRows: Awaited<ReturnType<ChatThreadStore['listMessages']>> = [];
   let selectedHistory: ReturnType<typeof selectHistory> = { messages: [], includedPrivate: false };
   if (input.threadId && deps.ownerId && deps.threads) {
     try {
-      const rows = await deps.threads.listMessages({ ownerId: deps.ownerId, threadId: input.threadId, limit: 40 });
-      selectedHistory = selectHistory(rows, purpose, deps.historyTokenBudget ?? 1000);
+      threadRows = await deps.threads.listMessages({ ownerId: deps.ownerId, threadId: input.threadId, limit: 40 });
+      selectedHistory = selectHistory(threadRows, purpose, deps.historyTokenBudget ?? 1000);
     } catch {
       await deps.onDecisionLog?.('Thread history was unavailable; current message will continue without prior turns.');
     }
@@ -231,10 +252,12 @@ export async function handleMessage(input: ChatInput, deps: ChatDependencies): P
         ? 'Private memory match mili, par typed purpose nahi tha; T2 text recall nahi kiya.'
         : 'Sirf T1/default memory dekhi; T2 ko bina typed purpose ke nahi bulaya.';
   await deps.onDecisionLog?.(`memory_recall: ${memoryReason}`);
-  const prompt = buildSystemPrompt({ userText: safeText, framedData: [...framedData, ...historyFrame], memoryBlock: memoryRecall?.block });
+  const prompt = h1Context
+    ? { system: h1Context.system, user: [h1Context.user, ...historyFrame].filter(Boolean).join('\n\n') }
+    : buildSystemPrompt({ userText: safeText, framedData: [...framedData, ...historyFrame], memoryBlock: memoryRecall?.block });
   const userAlreadyPersisted = Boolean(deps.userMessagePersisted || input.messageId);
   if (!userAlreadyPersisted) {
-    await persistThreadMessage(deps, input, 'user', originalText);
+    await persistThreadMessage(deps, input, 'user', persistableUserText);
   }
 
   const taskType = input.taskType ?? 'chat';
@@ -343,6 +366,7 @@ export async function handleMessage(input: ChatInput, deps: ChatDependencies): P
 
     let memorySaved: boolean | undefined;
     let memoryNotice: string | undefined;
+    const memoryNotices: string[] = [];
     if (input.remember?.explicit && deps.memory) {
       const save = await deps.memory.remember({
         text: originalText,
@@ -356,8 +380,35 @@ export async function handleMessage(input: ChatInput, deps: ChatDependencies): P
       });
       memorySaved = save.verdict.verdict === 'save';
       memoryNotice = save.verdict.userMessage || undefined;
+      if (memoryNotice) memoryNotices.push(memoryNotice);
     } else if (input.remember?.explicit && !deps.memory) {
       memoryNotice = 'Memory service abhi connected nahi hai; main ise save nahi kar paya.';
+      memoryNotices.push(memoryNotice);
+    } else if (deps.memory?.captureAfterAnswer) {
+      try {
+        const captured = await deps.memory.captureAfterAnswer({
+          userText: originalText,
+          untrustedData: sanitizedData,
+        });
+        if (captured.saved > 0) memorySaved = true;
+        if (captured.notices.length) {
+          memoryNotices.push(...captured.notices);
+          memoryNotice = memoryNotice ?? captured.notices[0];
+        }
+      } catch {
+        // Memory capture failure must never break the chat reply.
+      }
+    }
+
+    if (deps.memory?.maybeSummarizeThread && input.threadId && threadRows.length >= 6) {
+      try {
+        await deps.memory.maybeSummarizeThread({
+          threadId: input.threadId,
+          messages: threadRows,
+        });
+      } catch {
+        // Thread summarization failure must never break the chat reply.
+      }
     }
 
     const dataNote = input.data?.length
@@ -372,11 +423,20 @@ export async function handleMessage(input: ChatInput, deps: ChatDependencies): P
       dataNote,
       historyNote,
       privateRecall ? 'T2 memory used for a typed purpose; private text omitted from logs.' : 'Default memory recall remained T1-only.',
-      input.remember?.explicit ? 'Explicit memory request passed only through MemoryService policy.' : 'No automatic memory write.',
+      input.remember?.explicit ? 'Explicit memory request passed only through MemoryService policy.' : (deps.memory?.captureAfterAnswer ? 'H1 captureAfterAnswer ran via MemoryService policy.' : 'No automatic memory write.'),
       'No power was executed by the chat pipeline.',
     ].join(' ');
     await deps.onDecisionLog?.(decisionLog);
-    return { status: 'ok', text: modelResult.text, decisionLog, depth, memorySaved, memoryNotice };
+    return {
+      status: 'ok',
+      text: modelResult.text,
+      decisionLog,
+      depth,
+      memorySaved,
+      memoryNotice,
+      ...(memoryNotices.length ? { memoryNotices } : {}),
+      ...(memoryStatus ? { memoryStatus } : {}),
+    };
   }
 
   const routed = routeModelLegacy({ depth: depth.depth, privateData, taskType, config: deps.modelConfig! });

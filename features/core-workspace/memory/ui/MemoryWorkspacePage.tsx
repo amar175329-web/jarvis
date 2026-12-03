@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
-  memoryApi, notesFilesApi, projectsApi,
-  type MemoryItem, type PrivatePlaceholder, type Sections,
+  chatFeedApi, memoryApi, notesFilesApi, projectsApi,
+  type ChatFeedResponse, type MemoryItem, type PrivatePlaceholder, type Sections,
   type WorkspaceFile, type WorkspaceNote, type WorkspaceProject,
 } from '../src/api-client';
 import { buildMemoryGraphModel, type MemoryGraphInputItem, type MemoryGraphRegistryUnit } from '../src/graph-model';
 import { MemoryGraphCanvas } from './MemoryGraphCanvas';
+import { JarvisMemoryFeed, type JarvisMemoryFeedItem } from './JarvisMemoryFeed';
 import './memory-workspace.css';
 // @ts-ignore -- generated JSON is supported by the app's Vite pipeline.
 import registryUnitsData from '../../../../self/registry/units.json';
@@ -26,6 +27,7 @@ function PrivateItems({ items, onDelete, pendingDelete, busy }: { items: Private
 export function MemoryWorkspacePage({ ownerLibraryItems = [] }: { ownerLibraryItems?: MemoryGraphInputItem[] } = {}) {
   const [tab, setTab] = useState<Tab>('memory');
   const [memories, setMemories] = useState<Sections<MemoryItem> | null>(null);
+  const [chatFeed, setChatFeed] = useState<ChatFeedResponse>({ status: 'khaali', rows: [] });
   const [notes, setNotes] = useState<Sections<WorkspaceNote> | null>(null);
   const [files, setFiles] = useState<Sections<WorkspaceFile> | null>(null);
   const [projects, setProjects] = useState<Sections<WorkspaceProject> | null>(null);
@@ -41,11 +43,26 @@ export function MemoryWorkspacePage({ ownerLibraryItems = [] }: { ownerLibraryIt
   const [message, setMessage] = useState('');
   const [pendingDelete, setPendingDelete] = useState('');
 
+  const refreshChatFeed = useCallback(async () => {
+    try {
+      const feed = await chatFeedApi.list();
+      setChatFeed(feed);
+    } catch {
+      setChatFeed({ status: 'error', rows: [] });
+    }
+  }, []);
+
   const refresh = useCallback(async () => {
     setLoading(true); setError('');
     try {
-      const [m, n, f, p] = await Promise.all([memoryApi.list(), notesFilesApi.notes(), notesFilesApi.files(), projectsApi.list()]);
-      setMemories(m); setNotes(n); setFiles(f); setProjects(p);
+      const [m, n, f, p, feed] = await Promise.all([
+        memoryApi.list(),
+        notesFilesApi.notes(),
+        notesFilesApi.files(),
+        projectsApi.list(),
+        chatFeedApi.list().catch((): ChatFeedResponse => ({ status: 'error', rows: [] })),
+      ]);
+      setMemories(m); setNotes(n); setFiles(f); setProjects(p); setChatFeed(feed);
     } catch (e) { setError(e instanceof Error ? e.message : 'Workspace load nahi hua.'); }
     finally { setLoading(false); }
   }, []);
@@ -108,6 +125,11 @@ export function MemoryWorkspacePage({ ownerLibraryItems = [] }: { ownerLibraryIt
     files: files?.normal ?? [], projects: projects?.normal ?? [],
   }), [ownerLibraryItems, memories, notes, files, projects]);
 
+  const feedRows: JarvisMemoryFeedItem[] = useMemo(
+    () => chatFeed.rows.map((row) => ({ ...row, why: row.why ?? '' })),
+    [chatFeed.rows],
+  );
+
   return <section className="page active s08-page mw-page" aria-labelledby="mw-title">
     <div className="s08-page-heading"><div><h2 id="mw-title">Memory & Workspace</h2><p>Yaadein, notes, files aur projects — private items alag aur masked.</p></div></div>
     <div className="s08-tabs mw-tabs" role="tablist" aria-label="Memory workspace">{tabButton('memory', 'Memory')}{tabButton('notes', 'Notes')}{tabButton('files', 'Files')}{tabButton('projects', 'Projects')}{tabButton('graph', 'Graph')}</div>
@@ -115,6 +137,20 @@ export function MemoryWorkspacePage({ ownerLibraryItems = [] }: { ownerLibraryIt
     {loading && <p className="s08-muted">Loading workspace…</p>}
 
     {!loading && tab === 'memory' && <>
+      <JarvisMemoryFeed
+        rows={feedRows}
+        status={chatFeed.status}
+        busy={busy}
+        onForget={(id) => chatFeedApi.forget(id)}
+        onPin={(id, pinned) => chatFeedApi.pin(id, pinned)}
+        onMakePrivate={(id) => chatFeedApi.makePrivate(id)}
+        onUndo={async (eventId) => { await chatFeedApi.undo(eventId); }}
+        onUnlockPurpose={async (purpose) => {
+          const unlocked = await chatFeedApi.unlock(purpose);
+          return unlocked.rows.map((row) => ({ ...row, why: row.why ?? '' }));
+        }}
+        onRefresh={refreshChatFeed}
+      />
       <form className="card mw-form" onSubmit={createMemory}><label htmlFor="mw-memory-title">Memory title (optional)</label><input id="mw-memory-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder="Short title" /><label htmlFor="mw-memory-text">Kya yaad rakhna hai?</label><textarea id="mw-memory-text" value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={3} required placeholder="Hindi ya Hinglish mein likho…" /><button type="submit" disabled={busy || !text.trim()}>{busy ? 'Saving…' : 'Save memory'}</button><small>Health, dawai, paisa, family ya credentials se judi entries private classify ho sakti hain. Password/OTP jaise raw secrets save nahi honge.</small></form>
       <section className="card s08-card mw-list"><div className="card-head"><div className="card-title">Normal memories</div><span className="eyebrow">{memories?.counts.normal ?? 0} ITEMS</span></div>
         {memories?.normal.length ? <ul className="s08-list">{memories.normal.map((item) => <li key={item.id}><span className="mw-dot" /><div className="mw-item-copy"><b>{item.title}</b><small>{item.kind} · {item.why}</small><p>{item.body}</p></div></li>)}</ul> : <p className="s08-muted">Abhi normal memory empty hai.</p>}

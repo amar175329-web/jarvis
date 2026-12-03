@@ -2,9 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { shouldRelockOnStatus } from '../ownerLockPolicy';
 import { notesFilesApi } from '../../../features/core-workspace/memory/src/api-client';
 import { classifySensitivity } from '../../../features/core-workspace/task-manager/src/sensitivity.mjs';
+import { JarvisMemoryNotice } from './JarvisMemoryNotice';
 
-type Msg = { id: number; who: 'me' | 'ai'; text: string };
+type Msg = { id: number; who: 'me' | 'ai'; text: string; notices?: string[] };
 type UploadedAttachment = { id: string; storage_ref: string; file_name: string; mime_type: string; size_bytes: number };
+
+function parseMemoryNotice(raw: string): { state: 'saved' | 'private' | 'asked'; label?: string } {
+  const trimmed = raw.trim();
+  if (/^yaad rakha\s*\(private\)$/i.test(trimmed)) return { state: 'private' };
+  const savedMatch = /^yaad rakha(?::\s*(.+))?$/i.exec(trimmed);
+  if (savedMatch) return { state: 'saved', ...(savedMatch[1] ? { label: savedMatch[1].trim() } : {}) };
+  return { state: 'asked', label: trimmed };
+}
 
 const ALLOWED_ATTACH_MIMES = new Set([
   'text/plain', 'text/markdown', 'application/pdf', 'image/png', 'image/jpeg', 'text/csv',
@@ -348,6 +357,13 @@ export function Chat({
                       : `Error: ${frame.code}`;
                 accumulated = codeMsg;
                 setMsgs((m) => m.map((msg) => msg.id === aiMsgId ? { ...msg, text: accumulated } : msg));
+              } else if (frame.type === 'chat.memory.notice' && Array.isArray(frame.notices)) {
+                const safeNotices = frame.notices
+                  .filter((n: unknown): n is string => typeof n === 'string' && n.trim().length > 0)
+                  .slice(0, 4);
+                if (safeNotices.length) {
+                  setMsgs((m) => m.map((msg) => msg.id === aiMsgId ? { ...msg, notices: safeNotices } : msg));
+                }
               }
             } catch {
               // Ignore partial or unparseable frames
@@ -399,7 +415,17 @@ export function Chat({
       <div className={'chat-thread' + (msgs.length || loadingThread ? ' on' : '')} id="chat-thread" aria-live="polite" ref={thread}>
         {loadingThread && msgs.length === 0 && <p className="chat-loading" role="status">Chat load ho rahi hai...</p>}
         {!loadingThread && showHeaderBar && msgs.length === 0 && <p className="chat-empty-hint">Nayi baatcheet shuru karein...</p>}
-        {msgs.map((m) => m.who === 'me' ? <div key={m.id} className="msg me">{m.text}</div> : <AiMessage key={m.id} text={m.text} onTick={scrollDown} />)}
+        {msgs.map((m) => m.who === 'me'
+          ? <div key={m.id} className="msg me">{m.text}</div>
+          : (
+            <div key={m.id} className="msg-ai-group">
+              <AiMessage text={m.text} onTick={scrollDown} />
+              {m.notices?.map((notice, idx) => {
+                const parsed = parseMemoryNotice(notice);
+                return <JarvisMemoryNotice key={`${m.id}-notice-${idx}`} state={parsed.state} label={parsed.label} />;
+              })}
+            </div>
+          ))}
       </div>
       <div className="chat-bottom-dock">
         {cloudConfirm && (
