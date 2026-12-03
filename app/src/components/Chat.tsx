@@ -48,18 +48,21 @@ function AiMessage({ text, onTick }: { text: string; onTick: () => void }) {
 export function Chat({
   onUnauthorized,
   initialThreadId,
-  startEmpty = false,
+  showHeaderBar = false,
   onNewChat,
+  resetNonce = 0,
 }: {
   onUnauthorized?: () => void;
   initialThreadId?: string | null;
-  startEmpty?: boolean;
+  showHeaderBar?: boolean;
   onNewChat?: () => void;
+  resetNonce?: number;
 } = {}) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [value, setValue] = useState('');
   const [rec, setRec] = useState(false);
   const [threadId, setThreadId] = useState<string | null>(initialThreadId ?? null);
+  const [loadingThread, setLoadingThread] = useState(true);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [cloudConfirm, setCloudConfirm] = useState<{ text: string; file: File } | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -67,15 +70,16 @@ export function Chat({
   const input = useRef<HTMLTextAreaElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const nextId = useRef(1);
+  const prevResetNonce = useRef(resetNonce);
 
   const scrollDown = () => { if (thread.current) thread.current.scrollTop = thread.current.scrollHeight; };
   useEffect(scrollDown, [msgs, cloudConfirm]);
   const first = useRef(true);
-  useEffect(() => { // grow the box up to 150 px (not on first render: the CSS decides the starting height, as in the approved UI)
+  useEffect(() => { // grow the box up to ~5 lines (not on first render: the CSS decides the starting height, as in the approved UI)
     if (first.current) { first.current = false; return; }
     const el = input.current; if (!el) return;
-    el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, startEmpty ? 150 : 120) + 'px';
-  }, [value, startEmpty]);
+    el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }, [value]);
 
   // Click suggestions in HomePage to fill input
   useEffect(() => {
@@ -91,14 +95,10 @@ export function Chat({
   }, []);
 
   async function loadUserThreadAndMessages(canceledRef = { current: false }, requestedThreadId?: string | null) {
+    setLoadingThread(true);
     try {
       let activeId: string | undefined = requestedThreadId || undefined;
       if (!activeId) {
-        if (startEmpty) {
-          setThreadId(null);
-          setMsgs([]);
-          return;
-        }
         const listRes = await fetch('/api/chat/threads.list', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
@@ -109,19 +109,15 @@ export function Chat({
         const listData = await listRes.json();
         if (listData?.ok && Array.isArray(listData.data?.threads) && listData.data.threads.length > 0) {
           activeId = listData.data.threads[0].id;
-        } else {
-          const createRes = await fetch('/api/chat/threads.create', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ title: 'Main Chat' }),
-          });
-          if (shouldRelockOnStatus(createRes.status)) { onUnauthorized?.(); return; }
-          if (!createRes.ok || canceledRef.current) return;
-          const createData = await createRes.json();
-          activeId = createData?.data?.thread?.id;
         }
       }
-      if (!activeId || canceledRef.current) return;
+      if (!activeId || canceledRef.current) {
+        if (!canceledRef.current) {
+          setThreadId(null);
+          setMsgs([]);
+        }
+        return;
+      }
       setThreadId(activeId);
       setMsgs([]);
 
@@ -142,6 +138,8 @@ export function Chat({
       }
     } catch {
       // Fallback gracefully
+    } finally {
+      if (!canceledRef.current) setLoadingThread(false);
     }
   }
 
@@ -150,7 +148,7 @@ export function Chat({
     void loadUserThreadAndMessages(canceledRef, initialThreadId);
     return () => { canceledRef.current = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialThreadId, startEmpty]);
+  }, [initialThreadId]);
 
   const add = (who: Msg['who'], text: string) => setMsgs((m) => [...m, { id: nextId.current++, who, text }]);
 
@@ -160,9 +158,18 @@ export function Chat({
     setValue('');
     setPendingFile(null);
     setCloudConfirm(null);
+    setLoadingThread(false);
     onNewChat?.();
     input.current?.focus();
   };
+
+  useEffect(() => {
+    if (resetNonce !== prevResetNonce.current) {
+      prevResetNonce.current = resetNonce;
+      handleNewChat();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetNonce]);
 
   async function ensureThread(): Promise<string | null> {
     if (threadId) return threadId;
@@ -381,15 +388,17 @@ export function Chat({
 
   return (
     <>
-      {startEmpty && (
+      {showHeaderBar && (
         <div className="chat-page-bar">
-          <span className="chat-page-status">{threadId ? 'Chalu chat' : 'Naya chat'}</span>
+          <span className="chat-page-status">{loadingThread ? 'Chat load ho rahi hai...' : (threadId ? 'Chalu chat' : 'Naya chat')}</span>
           <button type="button" className="chat-new-btn" onClick={handleNewChat} disabled={uploading}>
             + Naya chat
           </button>
         </div>
       )}
-      <div className={'chat-thread' + (msgs.length ? ' on' : '')} id="chat-thread" aria-live="polite" ref={thread}>
+      <div className={'chat-thread' + (msgs.length || loadingThread ? ' on' : '')} id="chat-thread" aria-live="polite" ref={thread}>
+        {loadingThread && msgs.length === 0 && <p className="chat-loading" role="status">Chat load ho rahi hai...</p>}
+        {!loadingThread && showHeaderBar && msgs.length === 0 && <p className="chat-empty-hint">Nayi baatcheet shuru karein...</p>}
         {msgs.map((m) => m.who === 'me' ? <div key={m.id} className="msg me">{m.text}</div> : <AiMessage key={m.id} text={m.text} onTick={scrollDown} />)}
       </div>
       <div className="chat-bottom-dock">

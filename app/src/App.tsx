@@ -135,7 +135,7 @@ export function App() {
           <HomePage active={page === 'home'} onUnauthorized={handleLock} />
           {page === 'chat' && (
             <section className="card companion chat-page-card" aria-label="Chat">
-              <Chat onUnauthorized={handleLock} initialThreadId={chatThreadId} startEmpty={true} onNewChat={() => setChatThreadId(null)} />
+              <Chat onUnauthorized={handleLock} initialThreadId={chatThreadId} showHeaderBar={true} onNewChat={() => setChatThreadId(null)} />
             </section>
           )}
           {page === 'today' && <TodayPage onOpenTasks={() => go('tasks')} />}
